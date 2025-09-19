@@ -28,6 +28,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   Select,
   SelectContent,
@@ -53,6 +54,8 @@ import {
 
 const formSchema = z.object({
   capital: z.coerce.number().positive({ message: 'O capital deve ser positivo.' }),
+  riskType: z.enum(['percentage', 'value']),
+  riskValue: z.coerce.number().positive({ message: 'O valor do risco deve ser positivo.' }),
   riskPercentage: z.coerce
     .number()
     .min(0.1, { message: 'O risco deve ser de no mínimo 0.1%.' })
@@ -62,6 +65,7 @@ const formSchema = z.object({
   pointValue: z.coerce.number().positive({ message: 'O valor do ponto deve ser positivo.' }),
   rewardRatio: z.enum(['2x', '3x', '4x']),
 });
+
 
 type CalculationResult = {
   riskAmount: number;
@@ -91,22 +95,37 @@ export default function RiskCalculator() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       capital: 10000,
+      riskType: 'percentage',
       riskPercentage: 1,
+      riskValue: 100,
       assetTicker: 'WINZ24',
       stopLoss: 150,
       pointValue: 0.2,
       rewardRatio: '2x',
     },
   });
-  
-  const riskAmount = form.watch('capital') * (form.watch('riskPercentage') / 100);
-  const selectedAsset = form.watch('assetTicker');
+
+  const { watch, setValue } = form;
+  const riskType = watch('riskType');
+  const capital = watch('capital');
+  const riskPercentage = watch('riskPercentage');
+  const selectedAsset = watch('assetTicker');
 
   useEffect(() => {
     if (selectedAsset && assetPointValues[selectedAsset]) {
-      form.setValue('pointValue', assetPointValues[selectedAsset]);
+      setValue('pointValue', assetPointValues[selectedAsset]);
     }
-  }, [selectedAsset, form]);
+  }, [selectedAsset, setValue]);
+
+  useEffect(() => {
+    if (riskType === 'percentage') {
+      const newRiskValue = (capital * riskPercentage) / 100;
+      if (!isNaN(newRiskValue) && newRiskValue > 0) {
+        setValue('riskValue', newRiskValue, { shouldValidate: true });
+      }
+    }
+  }, [riskType, capital, riskPercentage, setValue]);
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -114,8 +133,7 @@ export default function RiskCalculator() {
     setAiInsight(null);
 
     try {
-      // Perform calculation
-      const riskAmountValue = values.capital * (values.riskPercentage / 100);
+      const riskAmountValue = values.riskValue;
       const lotSize = riskAmountValue / (values.stopLoss * values.pointValue);
       const rewardRatioValue = parseInt(values.rewardRatio.replace('x', ''), 10);
       const potentialProfit = riskAmountValue * rewardRatioValue;
@@ -126,7 +144,6 @@ export default function RiskCalculator() {
         potentialProfit,
       });
 
-      // Fetch AI insights
       const insight = await volatilityAwareLeverageRecommendation({
         assetTicker: values.assetTicker,
         rewardRatio: values.rewardRatio,
@@ -160,7 +177,7 @@ export default function RiskCalculator() {
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <FormField
+                 <FormField
                   control={form.control}
                   name="capital"
                   render={({ field }) => (
@@ -175,6 +192,43 @@ export default function RiskCalculator() {
                     </FormItem>
                   )}
                 />
+                 <FormField
+                  control={form.control}
+                  name="riskType"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel>Tipo de Risco</FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex space-x-4"
+                        >
+                          <FormItem className="flex items-center space-x-2 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="percentage" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Porcentagem
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-2 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="value" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Valor
+                            </FormLabel>
+                          </FormItem>
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+               {riskType === 'percentage' && (
                 <FormField
                   control={form.control}
                   name="riskPercentage"
@@ -190,14 +244,29 @@ export default function RiskCalculator() {
                     </FormItem>
                   )}
                 />
-              </div>
+              )}
 
-              <div className="p-4 text-center bg-muted/50 rounded-lg border">
-                <p className="text-sm text-muted-foreground">Valor em Risco</p>
-                <p className="text-2xl font-bold text-primary font-headline">
-                  ${isNaN(riskAmount) ? '0.00' : riskAmount.toFixed(2)}
-                </p>
-              </div>
+              <FormField
+                control={form.control}
+                name="riskValue"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2">
+                      <DollarSign size={16} /> Valor em Risco ($)
+                    </FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        placeholder="ex: 100" 
+                        {...field} 
+                        readOnly={riskType === 'percentage'}
+                        className={riskType === 'percentage' ? "font-medium bg-muted/50" : ""}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                  <FormField
@@ -391,3 +460,5 @@ export default function RiskCalculator() {
     </div>
   );
 }
+
+    
