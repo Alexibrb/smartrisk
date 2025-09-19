@@ -57,9 +57,9 @@ const formSchema = z.object({
     .number()
     .min(0.1, { message: 'O risco deve ser de no mínimo 0.1%.' })
     .max(10, { message: 'O risco não pode exceder 10%.' }),
-  assetClass: z.enum(['Indices', 'Forex', 'Commodities', 'Crypto']),
+  assetTicker: z.string().min(1, { message: 'O ticker do ativo é obrigatório.' }),
   stopLoss: z.coerce.number().positive({ message: 'O stop loss deve ser positivo.' }),
-  pipValue: z.coerce.number().positive({ message: 'O valor do pip/ponto deve ser positivo.' }),
+  pointValue: z.coerce.number().positive({ message: 'O valor do ponto deve ser positivo.' }),
   rewardRatio: z.enum(['2x', '3x', '4x']),
 });
 
@@ -80,16 +80,12 @@ export default function RiskCalculator() {
     defaultValues: {
       capital: 10000,
       riskPercentage: 1,
-      assetClass: 'Forex',
-      stopLoss: 20,
-      pipValue: 10,
+      assetTicker: 'WINZ24',
+      stopLoss: 150,
+      pointValue: 0.2,
       rewardRatio: '2x',
     },
   });
-
-  const assetClass = form.watch('assetClass');
-  const stopLossLabel = assetClass === 'Forex' ? 'Stop Loss (pips)' : 'Stop Loss (pontos)';
-  const pipValueLabel = assetClass === 'Forex' ? 'Valor do Pip ($)' : 'Valor do Ponto ($)';
   
   const riskAmount = form.watch('capital') * (form.watch('riskPercentage') / 100);
 
@@ -101,7 +97,7 @@ export default function RiskCalculator() {
     try {
       // Perform calculation
       const riskAmountValue = values.capital * (values.riskPercentage / 100);
-      const lotSize = riskAmountValue / (values.stopLoss * values.pipValue);
+      const lotSize = riskAmountValue / (values.stopLoss * values.pointValue);
       const rewardRatioValue = parseInt(values.rewardRatio.replace('x', ''), 10);
       const potentialProfit = riskAmountValue * rewardRatioValue;
 
@@ -113,7 +109,7 @@ export default function RiskCalculator() {
 
       // Fetch AI insights
       const insight = await volatilityAwareLeverageRecommendation({
-        assetClass: values.assetClass,
+        assetTicker: values.assetTicker,
         rewardRatio: values.rewardRatio,
       });
       setAiInsight(insight);
@@ -186,25 +182,15 @@ export default function RiskCalculator() {
 
               <FormField
                 control={form.control}
-                name="assetClass"
+                name="assetTicker"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex items-center gap-2">
-                      <Landmark size={16} /> Classe de Ativo
+                      <Landmark size={16} /> Ativo (Ticker)
                     </FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione uma classe de ativo" />
-                        </SelectTrigger>
+                    <FormControl>
+                        <Input placeholder="ex: WINZ24" {...field} />
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Indices">Índices</SelectItem>
-                        <SelectItem value="Forex">Forex</SelectItem>
-                        <SelectItem value="Commodities">Commodities</SelectItem>
-                        <SelectItem value="Crypto">Cripto</SelectItem>
-                      </SelectContent>
-                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -217,10 +203,10 @@ export default function RiskCalculator() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        <Target size={16} /> {stopLossLabel}
+                        <Target size={16} /> Stop Loss (pontos)
                       </FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="ex: 20" {...field} />
+                        <Input type="number" placeholder="ex: 150" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -228,14 +214,14 @@ export default function RiskCalculator() {
                 />
                 <FormField
                   control={form.control}
-                  name="pipValue"
+                  name="pointValue"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        <DollarSign size={16} /> {pipValueLabel}
+                        <DollarSign size={16} /> Valor do Ponto ($)
                       </FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="ex: 10" {...field} />
+                        <Input type="number" placeholder="ex: 0.20" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -299,8 +285,8 @@ export default function RiskCalculator() {
             {result && !isLoading && (
               <div className="space-y-4">
                 <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
-                  <span className="text-muted-foreground">Tamanho do Lote</span>
-                  <span className="font-bold text-lg text-primary font-headline">{result.lotSize.toFixed(4)}</span>
+                  <span className="text-muted-foreground">Tamanho do Lote (Contratos)</span>
+                  <span className="font-bold text-lg text-primary font-headline">{result.lotSize.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
                   <span className="text-muted-foreground">Valor em Risco</span>
