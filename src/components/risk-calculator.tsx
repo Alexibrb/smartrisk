@@ -89,7 +89,7 @@ const assetPointValues: Record<string, number> = {
   'USD/JPY': 1,
   'XAU/USD': 1,
   'BTC/USD': 1,
-  'HK50': 1,
+  'HK50': 0.013,
   'US30': 1,
   'fra40': 1,
   'jpn225': 1,
