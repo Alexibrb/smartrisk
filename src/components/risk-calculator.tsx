@@ -89,6 +89,17 @@ const assetPointValues: Record<string, number> = {
   'USD/JPY': 1,
   'XAU/USD': 1,
   'BTC/USD': 1,
+  'HK50': 1,
+  'US30': 1,
+  'fra40': 1,
+  'jpn225': 1,
+  'uk100': 1,
+  'AUDCAD': 1,
+  'AUDJPY': 1,
+  'EURCAD': 1,
+  'AUDUSD': 1,
+  'USDCAD': 1,
+  'ETHUSD': 1,
 };
 
 const assetLotPrecision: Record<string, number> = {
@@ -101,6 +112,17 @@ const assetLotPrecision: Record<string, number> = {
   'USD/JPY': 2,
   'XAU/USD': 2,
   'BTC/USD': 3,
+  'HK50': 2,
+  'US30': 2,
+  'fra40': 2,
+  'jpn225': 2,
+  'uk100': 2,
+  'AUDCAD': 2,
+  'AUDJPY': 2,
+  'EURCAD': 2,
+  'AUDUSD': 2,
+  'USDCAD': 2,
+  'ETHUSD': 3,
 };
 
 export default function RiskCalculator() {
@@ -313,11 +335,22 @@ export default function RiskCalculator() {
                           <SelectItem value="WDOZ24">WDOZ24 (Mini-Dólar Brasil)</SelectItem>
                           <SelectItem value="ES">ES (S&P 500 EUA)</SelectItem>
                           <SelectItem value="NQ">NQ (Nasdaq 100 EUA)</SelectItem>
+                          <SelectItem value="US30">US30 (Dow Jones EUA)</SelectItem>
+                          <SelectItem value="fra40">FRA40 (Índice Francês)</SelectItem>
+                          <SelectItem value="jpn225">JPN225 (Nikkei 225 Japão)</SelectItem>
+                          <SelectItem value="uk100">UK100 (FTSE 100 Reino Unido)</SelectItem>
+                          <SelectItem value="HK50">HK50 (Hang Seng Hong Kong)</SelectItem>
                           <SelectItem value="EUR/USD">EUR/USD (Euro/Dólar)</SelectItem>
                           <SelectItem value="GBP/USD">GBP/USD (Libra/Dólar)</SelectItem>
                           <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
+                          <SelectItem value="AUDUSD">AUD/USD (Dólar Australiano/Dólar)</SelectItem>
+                          <SelectItem value="USDCAD">USD/CAD (Dólar/Dólar Canadense)</SelectItem>
+                          <SelectItem value="AUDCAD">AUD/CAD (Dólar Australiano/Dólar Canadense)</SelectItem>
+                          <SelectItem value="AUDJPY">AUD/JPY (Dólar Australiano/Iene)</SelectItem>
+                          <SelectItem value="EURCAD">EUR/CAD (Euro/Dólar Canadense)</SelectItem>
                           <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
                           <SelectItem value="BTC/USD">BTC/USD (Bitcoin)</SelectItem>
+                          <SelectItem value="ETHUSD">ETH/USD (Ethereum)</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
