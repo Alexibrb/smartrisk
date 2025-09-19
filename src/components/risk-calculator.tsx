@@ -80,49 +80,49 @@ type CalculationResult = {
 };
 
 const assetPointValues: Record<string, number> = {
-  'WINZ24': 0.2,
-  'WDOZ24': 10,
-  'ES': 50,
-  'NQ': 1,
-  'EUR/USD': 1,
-  'GBP/USD': 1,
-  'USD/JPY': 1,
-  'XAU/USD': 1,
-  'BTC/USD': 1,
-  'HK50': 0.013,
-  'US30': 1,
-  'fra40': 1,
-  'jpn225': 1,
-  'uk100': 1,
   'AUDCAD': 1,
   'AUDJPY': 1,
-  'EURCAD': 1,
   'AUDUSD': 1,
-  'USDCAD': 1,
+  'BTC/USD': 1,
+  'ES': 50,
   'ETHUSD': 1,
+  'EUR/USD': 1,
+  'EURCAD': 1,
+  'fra40': 1,
+  'GBP/USD': 1,
+  'HK50': 0.013,
+  'jpn225': 1,
+  'NQ': 1,
+  'uk100': 1,
+  'US30': 1,
+  'USDCAD': 1,
+  'USD/JPY': 1,
+  'WDOZ24': 10,
+  'WINZ24': 0.2,
+  'XAU/USD': 1,
 };
 
 const assetLotPrecision: Record<string, number> = {
-  'WINZ24': 0,
-  'WDOZ24': 0,
-  'ES': 2,
-  'NQ': 2,
-  'EUR/USD': 2,
-  'GBP/USD': 2,
-  'USD/JPY': 2,
-  'XAU/USD': 2,
-  'BTC/USD': 3,
-  'HK50': 2,
-  'US30': 2,
-  'fra40': 2,
-  'jpn225': 2,
-  'uk100': 2,
   'AUDCAD': 2,
   'AUDJPY': 2,
-  'EURCAD': 2,
   'AUDUSD': 2,
-  'USDCAD': 2,
+  'BTC/USD': 3,
+  'ES': 2,
   'ETHUSD': 3,
+  'EUR/USD': 2,
+  'EURCAD': 2,
+  'fra40': 2,
+  'GBP/USD': 2,
+  'HK50': 2,
+  'jpn225': 2,
+  'NQ': 2,
+  'uk100': 2,
+  'US30': 2,
+  'USDCAD': 2,
+  'USD/JPY': 2,
+  'WDOZ24': 0,
+  'WINZ24': 0,
+  'XAU/USD': 2,
 };
 
 export default function RiskCalculator() {
@@ -331,26 +331,26 @@ export default function RiskCalculator() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="WINZ24">WINZ24 (Mini-Índice Brasil)</SelectItem>
-                          <SelectItem value="WDOZ24">WDOZ24 (Mini-Dólar Brasil)</SelectItem>
-                          <SelectItem value="ES">ES (S&P 500 EUA)</SelectItem>
-                          <SelectItem value="NQ">NQ (Nasdaq 100 EUA)</SelectItem>
-                          <SelectItem value="US30">US30 (Dow Jones EUA)</SelectItem>
-                          <SelectItem value="fra40">FRA40 (Índice Francês)</SelectItem>
-                          <SelectItem value="jpn225">JPN225 (Nikkei 225 Japão)</SelectItem>
-                          <SelectItem value="uk100">UK100 (FTSE 100 Reino Unido)</SelectItem>
-                          <SelectItem value="HK50">HK50 (Hang Seng Hong Kong)</SelectItem>
-                          <SelectItem value="EUR/USD">EUR/USD (Euro/Dólar)</SelectItem>
-                          <SelectItem value="GBP/USD">GBP/USD (Libra/Dólar)</SelectItem>
-                          <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
-                          <SelectItem value="AUDUSD">AUD/USD (Dólar Australiano/Dólar)</SelectItem>
-                          <SelectItem value="USDCAD">USD/CAD (Dólar/Dólar Canadense)</SelectItem>
                           <SelectItem value="AUDCAD">AUD/CAD (Dólar Australiano/Dólar Canadense)</SelectItem>
                           <SelectItem value="AUDJPY">AUD/JPY (Dólar Australiano/Iene)</SelectItem>
-                          <SelectItem value="EURCAD">EUR/CAD (Euro/Dólar Canadense)</SelectItem>
-                          <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
+                          <SelectItem value="AUDUSD">AUD/USD (Dólar Australiano/Dólar)</SelectItem>
                           <SelectItem value="BTC/USD">BTC/USD (Bitcoin)</SelectItem>
+                          <SelectItem value="ES">ES (S&P 500 EUA)</SelectItem>
                           <SelectItem value="ETHUSD">ETH/USD (Ethereum)</SelectItem>
+                          <SelectItem value="EUR/USD">EUR/USD (Euro/Dólar)</SelectItem>
+                          <SelectItem value="EURCAD">EUR/CAD (Euro/Dólar Canadense)</SelectItem>
+                          <SelectItem value="fra40">FRA40 (Índice Francês)</SelectItem>
+                          <SelectItem value="GBP/USD">GBP/USD (Libra/Dólar)</SelectItem>
+                          <SelectItem value="HK50">HK50 (Hang Seng Hong Kong)</SelectItem>
+                          <SelectItem value="jpn225">JPN225 (Nikkei 225 Japão)</SelectItem>
+                          <SelectItem value="NQ">NQ (Nasdaq 100 EUA)</SelectItem>
+                          <SelectItem value="uk100">UK100 (FTSE 100 Reino Unido)</SelectItem>
+                          <SelectItem value="US30">US30 (Dow Jones EUA)</SelectItem>
+                          <SelectItem value="USDCAD">USD/CAD (Dólar/Dólar Canadense)</SelectItem>
+                          <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
+                          <SelectItem value="WDOZ24">WDOZ24 (Mini-Dólar Brasil)</SelectItem>
+                          <SelectItem value="WINZ24">WINZ24 (Mini-Índice Brasil)</SelectItem>
+                          <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
