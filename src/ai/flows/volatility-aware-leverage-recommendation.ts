@@ -13,7 +13,7 @@ import {z} from 'genkit';
 
 const VolatilityAwareLeverageRecommendationInputSchema = z.object({
   assetTicker: z.string().describe('O ticker do ativo para calcular o tamanho do lote.'),
-  rewardRatio: z.enum(['2x', '3x', '4x']).describe('O múltiplo de recompensa do risco.'),
+  rewardRatio: z.number().describe('O múltiplo de recompensa do risco.'),
 });
 export type VolatilityAwareLeverageRecommendationInput = z.infer<typeof VolatilityAwareLeverageRecommendationInputSchema>;
 
@@ -34,7 +34,7 @@ const volatilityAnalysisPrompt = ai.definePrompt({
   prompt: `Você é um assistente de negociação especialista que analisa a volatilidade de ativos e fornece recomendações de alavancagem.
 
   Analise os dados de negociação recentes para o seguinte ativo: {{{assetTicker}}}
-  Dada uma relação de recompensa de: {{{rewardRatio}}}, forneça uma recomendação de alavancagem e um aviso de volatilidade em português.
+  Dada uma relação de recompensa de: {{{rewardRatio}}}:1, forneça uma recomendação de alavancagem e um aviso de volatilidade em português.
   A recomendação de alavancagem deve ser uma frase curta.
   O aviso de volatilidade deve ser uma frase curta e deve avisar o usuário se a volatilidade está maior ou menor que a média.
   Se não houver dados de negociação recentes disponíveis, informe que não há dados disponíveis, e a recomendação de alavancagem deve ser neutra.

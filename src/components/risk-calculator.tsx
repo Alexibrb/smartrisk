@@ -63,7 +63,7 @@ const formSchema = z.object({
   assetTicker: z.string().min(1, { message: 'O ticker do ativo é obrigatório.' }),
   stopLoss: z.coerce.number().positive({ message: 'O stop loss deve ser positivo.' }),
   pointValue: z.coerce.number().positive({ message: 'O valor do ponto deve ser positivo.' }),
-  rewardRatio: z.enum(['2x', '3x', '4x']),
+  rewardRatio: z.coerce.number().positive({ message: 'A relação de retorno deve ser positiva.' }),
 });
 
 
@@ -101,7 +101,7 @@ export default function RiskCalculator() {
       assetTicker: 'WINZ24',
       stopLoss: 150,
       pointValue: 0.2,
-      rewardRatio: '2x',
+      rewardRatio: 2,
     },
   });
 
@@ -135,7 +135,7 @@ export default function RiskCalculator() {
     try {
       const riskAmountValue = values.riskValue;
       const lotSize = riskAmountValue / (values.stopLoss * values.pointValue);
-      const rewardRatioValue = parseInt(values.rewardRatio.replace('x', ''), 10);
+      const rewardRatioValue = values.rewardRatio;
       const potentialProfit = riskAmountValue * rewardRatioValue;
 
       setResult({
@@ -339,20 +339,14 @@ export default function RiskCalculator() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        <Repeat size={16} /> Relação Risco/Retorno
+                        <Repeat size={16} /> Retorno/Risco (x)
                       </FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecione uma proporção" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="2x">2:1</SelectItem>
-                          <SelectItem value="3x">3:1</SelectItem>
-                          <SelectItem value="4x">4:1</SelectItem>
-                        </SelectContent>
-                      </Select>
+                       <FormControl>
+                        <Input type="number" placeholder="ex: 2" {...field} />
+                      </FormControl>
+                      <FormDescription>
+                        Relação de 2 significa 2:1
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -460,5 +454,3 @@ export default function RiskCalculator() {
     </div>
   );
 }
-
-    
