@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -69,6 +69,18 @@ type CalculationResult = {
   potentialProfit: number;
 };
 
+const assetPointValues: Record<string, number> = {
+  'WINZ24': 0.2,
+  'WDOZ24': 10,
+  'ES': 50,
+  'NQ': 20,
+  'EUR/USD': 100000,
+  'GBP/USD': 100000,
+  'USD/JPY': 1000,
+  'XAU/USD': 100,
+  'BTC/USD': 1,
+};
+
 export default function RiskCalculator() {
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [aiInsight, setAiInsight] = useState<VolatilityAwareLeverageRecommendationOutput | null>(null);
@@ -88,6 +100,13 @@ export default function RiskCalculator() {
   });
   
   const riskAmount = form.watch('capital') * (form.watch('riskPercentage') / 100);
+  const selectedAsset = form.watch('assetTicker');
+
+  useEffect(() => {
+    if (selectedAsset && assetPointValues[selectedAsset]) {
+      form.setValue('pointValue', assetPointValues[selectedAsset]);
+    }
+  }, [selectedAsset, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -180,39 +199,38 @@ export default function RiskCalculator() {
                 </p>
               </div>
 
-              <FormField
-                control={form.control}
-                name="assetTicker"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      <Landmark size={16} /> Ativo (Ticker)
-                    </FormLabel>
-                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione um ativo" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="WINZ24">WINZ24 (Mini-Índice Brasil)</SelectItem>
-                        <SelectItem value="WDOZ24">WDOZ24 (Mini-Dólar Brasil)</SelectItem>
-                        <SelectItem value="ES">ES (S&P 500 EUA)</SelectItem>
-                        <SelectItem value="NQ">NQ (Nasdaq 100 EUA)</SelectItem>
-                        <SelectItem value="EUR/USD">EUR/USD (Euro/Dólar)</SelectItem>
-                        <SelectItem value="GBP/USD">GBP/USD (Libra/Dólar)</SelectItem>
-                        <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
-                        <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
-                        <SelectItem value="BTC/USD">BTC/USD (Bitcoin)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <FormField
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                 <FormField
+                  control={form.control}
+                  name="assetTicker"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="flex items-center gap-2">
+                        <Landmark size={16} /> Ativo (Ticker)
+                      </FormLabel>
+                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione um ativo" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="WINZ24">WINZ24 (Mini-Índice Brasil)</SelectItem>
+                          <SelectItem value="WDOZ24">WDOZ24 (Mini-Dólar Brasil)</SelectItem>
+                          <SelectItem value="ES">ES (S&P 500 EUA)</SelectItem>
+                          <SelectItem value="NQ">NQ (Nasdaq 100 EUA)</SelectItem>
+                          <SelectItem value="EUR/USD">EUR/USD (Euro/Dólar)</SelectItem>
+                          <SelectItem value="GBP/USD">GBP/USD (Libra/Dólar)</SelectItem>
+                          <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
+                          <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
+                          <SelectItem value="BTC/USD">BTC/USD (Bitcoin)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
                   control={form.control}
                   name="stopLoss"
                   render={({ field }) => (
@@ -227,6 +245,9 @@ export default function RiskCalculator() {
                     </FormItem>
                   )}
                 />
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="pointValue"
@@ -236,38 +257,38 @@ export default function RiskCalculator() {
                         <DollarSign size={16} /> Valor do Ponto ($)
                       </FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="ex: 0.20" {...field} />
+                        <Input type="number" readOnly className="font-medium bg-muted/50" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-              </div>
 
-              <FormField
-                control={form.control}
-                name="rewardRatio"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      <Repeat size={16} /> Relação Risco/Retorno
-                    </FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione uma proporção" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="2x">2:1</SelectItem>
-                        <SelectItem value="3x">3:1</SelectItem>
-                        <SelectItem value="4x">4:1</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="rewardRatio"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="flex items-center gap-2">
+                        <Repeat size={16} /> Relação Risco/Retorno
+                      </FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione uma proporção" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="2x">2:1</SelectItem>
+                          <SelectItem value="3x">3:1</SelectItem>
+                          <SelectItem value="4x">4:1</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
             </CardContent>
             <CardFooter>
               <Button type="submit" className="w-full text-lg py-6" disabled={isLoading}>
