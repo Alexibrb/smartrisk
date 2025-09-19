@@ -71,6 +71,7 @@ type CalculationResult = {
   riskAmount: number;
   lotSize: number;
   potentialProfit: number;
+  lotSizePrecision: number;
 };
 
 const assetPointValues: Record<string, number> = {
@@ -83,6 +84,18 @@ const assetPointValues: Record<string, number> = {
   'USD/JPY': 1000,
   'XAU/USD': 100,
   'BTC/USD': 1,
+};
+
+const assetLotPrecision: Record<string, number> = {
+  'WINZ24': 0, // Contratos inteiros
+  'WDOZ24': 0, // Contratos inteiros
+  'ES': 0,       // Contratos inteiros
+  'NQ': 0,       // Contratos inteiros
+  'EUR/USD': 2,  // Lotes com 2 casas decimais (ex: 0.01)
+  'GBP/USD': 2,
+  'USD/JPY': 2,
+  'XAU/USD': 2,
+  'BTC/USD': 3,  // Bitcoin pode ter mais precisão
 };
 
 export default function RiskCalculator() {
@@ -137,11 +150,13 @@ export default function RiskCalculator() {
       const lotSize = riskAmountValue / (values.stopLoss * values.pointValue);
       const rewardRatioValue = values.rewardRatio;
       const potentialProfit = riskAmountValue * rewardRatioValue;
+      const lotSizePrecision = assetLotPrecision[values.assetTicker] ?? 2;
 
       setResult({
         riskAmount: riskAmountValue,
         lotSize,
         potentialProfit,
+        lotSizePrecision,
       });
 
       const insight = await volatilityAwareLeverageRecommendation({
@@ -385,7 +400,7 @@ export default function RiskCalculator() {
               <div className="space-y-4">
                 <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
                   <span className="text-muted-foreground">Tamanho do Lote (Contratos)</span>
-                  <span className="font-bold text-lg text-primary font-headline">{result.lotSize.toFixed(2)}</span>
+                  <span className="font-bold text-lg text-primary font-headline">{result.lotSize.toFixed(result.lotSizePrecision)}</span>
                 </div>
                 <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
                   <span className="text-muted-foreground">Valor em Risco</span>
