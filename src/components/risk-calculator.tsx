@@ -80,7 +80,7 @@ type CalculationResult = {
 };
 
 const assetPointValues: Record<string, number> = {
-  'AUDCAD': 1,
+  'AUDCAD': 0.7255,
   'AUDJPY': 1,
   'AUDUSD': 1,
   'BTC/USD': 1,
@@ -103,7 +103,7 @@ const assetPointValues: Record<string, number> = {
 };
 
 const assetLotPrecision: Record<string, number> = {
-  'AUDCAD': 2,
+  'AUDCAD': 5,
   'AUDJPY': 2,
   'AUDUSD': 2,
   'BTC/USD': 3,
