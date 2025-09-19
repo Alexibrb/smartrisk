@@ -87,7 +87,7 @@ const assetPointValues: Record<string, number> = {
   'EUR/USD': 1,
   'GBP/USD': 1,
   'USD/JPY': 1,
-  'XAU/USD': 1,
+  'XAU/USD': 0.01,
   'BTC/USD': 1,
 };
 
