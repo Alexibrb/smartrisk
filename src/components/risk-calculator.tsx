@@ -84,10 +84,10 @@ const assetPointValues: Record<string, number> = {
   'WDOZ24': 10,
   'ES': 50,
   'NQ': 20,
-  'EUR/USD': 100000,
-  'GBP/USD': 100000,
-  'USD/JPY': 1000,
-  'XAU/USD': 100,
+  'EUR/USD': 1,
+  'GBP/USD': 1,
+  'USD/JPY': 1,
+  'XAU/USD': 1,
   'BTC/USD': 1,
 };
 
@@ -112,15 +112,15 @@ export default function RiskCalculator() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      capital: 10000,
+      capital: 1000,
       riskType: 'percentage',
       riskPercentage: 1,
-      riskValue: 100,
-      assetTicker: 'WINZ24',
-      stopLoss: 150,
-      pointValue: 0.2,
+      riskValue: 10,
+      assetTicker: 'XAU/USD',
+      stopLoss: 100,
+      pointValue: 1,
       rewardRatio: 2,
-      lotPrecision: 0,
+      lotPrecision: 2,
     },
   });
 
@@ -498,3 +498,5 @@ export default function RiskCalculator() {
     </div>
   );
 }
+
+    
