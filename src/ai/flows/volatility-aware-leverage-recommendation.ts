@@ -1,25 +1,25 @@
 'use server';
 
 /**
- * @fileOverview Recommends leverage adjustments based on recent asset volatility and reward ratio.
+ * @fileOverview Recomenda ajustes de alavancagem com base na volatilidade recente do ativo e na relação de recompensa.
  *
- * - volatilityAwareLeverageRecommendation - A function that recommends leverage adjustments based on asset volatility.
- * - VolatilityAwareLeverageRecommendationInput - The input type for the volatilityAwareLeverageRecommendation function.
- * - VolatilityAwareLeverageRecommendationOutput - The return type for the volatilityAwareLeverageRecommendation function.
+ * - volatilityAwareLeverageRecommendation - Uma função que recomenda ajustes de alavancagem com base na volatilidade do ativo.
+ * - VolatilityAwareLeverageRecommendationInput - O tipo de entrada para a função volatilityAwareLeverageRecommendation.
+ * - VolatilityAwareLeverageRecommendationOutput - O tipo de retorno para a função volatilityAwareLeverageRecommendation.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const VolatilityAwareLeverageRecommendationInputSchema = z.object({
-  assetClass: z.enum(['Indices', 'Forex', 'Commodities', 'Crypto']).describe('The asset class to calculate the lot size.'),
-  rewardRatio: z.enum(['2x', '3x', '4x']).describe('The reward multiple of risk.'),
+  assetClass: z.enum(['Indices', 'Forex', 'Commodities', 'Crypto']).describe('A classe de ativo para calcular o tamanho do lote.'),
+  rewardRatio: z.enum(['2x', '3x', '4x']).describe('O múltiplo de recompensa do risco.'),
 });
 export type VolatilityAwareLeverageRecommendationInput = z.infer<typeof VolatilityAwareLeverageRecommendationInputSchema>;
 
 const VolatilityAwareLeverageRecommendationOutputSchema = z.object({
-  leverageRecommendation: z.string().describe('The recommended leverage adjustment based on recent asset volatility.'),
-  volatilityWarning: z.string().describe('A warning about unusual volatility based on the chosen reward ratio.'),
+  leverageRecommendation: z.string().describe('A recomendação de ajuste de alavancagem com base na volatilidade recente do ativo.'),
+  volatilityWarning: z.string().describe('Um aviso sobre volatilidade incomum com base na relação de recompensa escolhida.'),
 });
 export type VolatilityAwareLeverageRecommendationOutput = z.infer<typeof VolatilityAwareLeverageRecommendationOutputSchema>;
 
@@ -31,13 +31,13 @@ const volatilityAnalysisPrompt = ai.definePrompt({
   name: 'volatilityAnalysisPrompt',
   input: {schema: VolatilityAwareLeverageRecommendationInputSchema},
   output: {schema: VolatilityAwareLeverageRecommendationOutputSchema},
-  prompt: `You are an expert trading assistant that analyzes asset volatility and provides leverage recommendations.
+  prompt: `Você é um assistente de negociação especialista que analisa a volatilidade de ativos e fornece recomendações de alavancagem.
 
-  Analyze the recent trading data for the following asset class: {{{assetClass}}}
-  Given a reward ratio of: {{{rewardRatio}}}, provide a leverage recommendation and a volatility warning.
-  The leverage recommendation should be a short sentence.
-  The volatility warning should be a short sentence, and should warn the user if the volatility is higher or lower than average.
-  If there is no recent trading data available, state that there is no data available, and the leverage recommendation should be neutral.
+  Analise os dados de negociação recentes para a seguinte classe de ativo: {{{assetClass}}}
+  Dada uma relação de recompensa de: {{{rewardRatio}}}, forneça uma recomendação de alavancagem e um aviso de volatilidade em português.
+  A recomendação de alavancagem deve ser uma frase curta.
+  O aviso de volatilidade deve ser uma frase curta e deve avisar o usuário se a volatilidade está maior ou menor que a média.
+  Se não houver dados de negociação recentes disponíveis, informe que não há dados disponíveis, e a recomendação de alavancagem deve ser neutra.
   `,
 });
 

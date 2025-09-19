@@ -52,14 +52,14 @@ import {
 } from 'lucide-react';
 
 const formSchema = z.object({
-  capital: z.coerce.number().positive({ message: 'Capital must be positive.' }),
+  capital: z.coerce.number().positive({ message: 'O capital deve ser positivo.' }),
   riskPercentage: z.coerce
     .number()
-    .min(0.1, { message: 'Risk must be at least 0.1%.' })
-    .max(10, { message: 'Risk cannot exceed 10%.' }),
+    .min(0.1, { message: 'O risco deve ser de no mínimo 0.1%.' })
+    .max(10, { message: 'O risco não pode exceder 10%.' }),
   assetClass: z.enum(['Indices', 'Forex', 'Commodities', 'Crypto']),
-  stopLoss: z.coerce.number().positive({ message: 'Stop loss must be positive.' }),
-  pipValue: z.coerce.number().positive({ message: 'Pip/Point value must be positive.' }),
+  stopLoss: z.coerce.number().positive({ message: 'O stop loss deve ser positivo.' }),
+  pipValue: z.coerce.number().positive({ message: 'O valor do pip/ponto deve ser positivo.' }),
   rewardRatio: z.enum(['2x', '3x', '4x']),
 });
 
@@ -88,8 +88,8 @@ export default function RiskCalculator() {
   });
 
   const assetClass = form.watch('assetClass');
-  const stopLossLabel = assetClass === 'Forex' ? 'Stop Loss (pips)' : 'Stop Loss (points)';
-  const pipValueLabel = assetClass === 'Forex' ? 'Pip Value ($)' : 'Point Value ($)';
+  const stopLossLabel = assetClass === 'Forex' ? 'Stop Loss (pips)' : 'Stop Loss (pontos)';
+  const pipValueLabel = assetClass === 'Forex' ? 'Valor do Pip ($)' : 'Valor do Ponto ($)';
   
   const riskAmount = form.watch('capital') * (form.watch('riskPercentage') / 100);
 
@@ -118,11 +118,11 @@ export default function RiskCalculator() {
       });
       setAiInsight(insight);
     } catch (error) {
-      console.error('Calculation or AI call failed:', error);
+      console.error('Cálculo ou chamada de IA falhou:', error);
       toast({
         variant: 'destructive',
-        title: 'An error occurred',
-        description: 'Failed to get AI insights. Please try again.',
+        title: 'Ocorreu um erro',
+        description: 'Falha ao obter insights de IA. Por favor, tente novamente.',
       });
     } finally {
       setIsLoading(false);
@@ -135,10 +135,10 @@ export default function RiskCalculator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 font-headline">
             <Calculator className="text-primary" />
-            Trade Parameters
+            Parâmetros de Negociação
           </CardTitle>
           <CardDescription>
-            Enter your trading parameters to calculate the optimal position size.
+            Insira seus parâmetros de negociação para calcular o tamanho ideal da posição.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -154,7 +154,7 @@ export default function RiskCalculator() {
                         <Wallet size={16} /> Capital ($)
                       </FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 10000" {...field} />
+                        <Input type="number" placeholder="ex: 10000" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -166,10 +166,10 @@ export default function RiskCalculator() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        <Percent size={16} /> Risk per Trade (%)
+                        <Percent size={16} /> Risco por Operação (%)
                       </FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 1" step="0.1" {...field} />
+                        <Input type="number" placeholder="ex: 1" step="0.1" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -178,7 +178,7 @@ export default function RiskCalculator() {
               </div>
 
               <div className="p-4 text-center bg-muted/50 rounded-lg border">
-                <p className="text-sm text-muted-foreground">Amount at Risk</p>
+                <p className="text-sm text-muted-foreground">Valor em Risco</p>
                 <p className="text-2xl font-bold text-primary font-headline">
                   ${isNaN(riskAmount) ? '0.00' : riskAmount.toFixed(2)}
                 </p>
@@ -190,19 +190,19 @@ export default function RiskCalculator() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex items-center gap-2">
-                      <Landmark size={16} /> Asset Class
+                      <Landmark size={16} /> Classe de Ativo
                     </FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select an asset class" />
+                          <SelectValue placeholder="Selecione uma classe de ativo" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="Indices">Indices</SelectItem>
+                        <SelectItem value="Indices">Índices</SelectItem>
                         <SelectItem value="Forex">Forex</SelectItem>
                         <SelectItem value="Commodities">Commodities</SelectItem>
-                        <SelectItem value="Crypto">Crypto</SelectItem>
+                        <SelectItem value="Crypto">Cripto</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -220,7 +220,7 @@ export default function RiskCalculator() {
                         <Target size={16} /> {stopLossLabel}
                       </FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 20" {...field} />
+                        <Input type="number" placeholder="ex: 20" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -235,7 +235,7 @@ export default function RiskCalculator() {
                         <DollarSign size={16} /> {pipValueLabel}
                       </FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 10" {...field} />
+                        <Input type="number" placeholder="ex: 10" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -249,12 +249,12 @@ export default function RiskCalculator() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex items-center gap-2">
-                      <Repeat size={16} /> Risk/Reward Ratio
+                      <Repeat size={16} /> Relação Risco/Retorno
                     </FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a ratio" />
+                          <SelectValue placeholder="Selecione uma proporção" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -270,7 +270,7 @@ export default function RiskCalculator() {
             </CardContent>
             <CardFooter>
               <Button type="submit" className="w-full text-lg py-6" disabled={isLoading}>
-                {isLoading ? 'Calculating...' : 'Calculate Position Size'}
+                {isLoading ? 'Calculando...' : 'Calcular Tamanho da Posição'}
               </Button>
             </CardFooter>
           </form>
@@ -282,10 +282,10 @@ export default function RiskCalculator() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-headline">
               <TrendingUp className="text-accent" />
-              Calculation Results
+              Resultados do Cálculo
             </CardTitle>
             <CardDescription>
-              Your calculated position size based on your parameters.
+              O tamanho da sua posição calculado com base nos seus parâmetros.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -299,22 +299,22 @@ export default function RiskCalculator() {
             {result && !isLoading && (
               <div className="space-y-4">
                 <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
-                  <span className="text-muted-foreground">Lot Size</span>
+                  <span className="text-muted-foreground">Tamanho do Lote</span>
                   <span className="font-bold text-lg text-primary font-headline">{result.lotSize.toFixed(4)}</span>
                 </div>
                 <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
-                  <span className="text-muted-foreground">Amount at Risk</span>
+                  <span className="text-muted-foreground">Valor em Risco</span>
                   <span className="font-bold text-lg text-primary font-headline">${result.riskAmount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
-                  <span className="text-muted-foreground">Potential Profit</span>
+                  <span className="text-muted-foreground">Lucro Potencial</span>
                   <span className="font-bold text-lg text-primary font-headline">${result.potentialProfit.toFixed(2)}</span>
                 </div>
               </div>
             )}
             {!isLoading && !result && (
               <div className="text-center text-muted-foreground py-10">
-                <p>Your results will appear here once you calculate.</p>
+                <p>Seus resultados aparecerão aqui assim que você calcular.</p>
               </div>
             )}
           </CardContent>
@@ -324,10 +324,10 @@ export default function RiskCalculator() {
           <CardHeader>
             <CardTitle className="text-lg font-semibold flex items-center gap-2 font-headline">
               <BrainCircuit className="text-accent" />
-              AI-Powered Insights
+              Insights com IA
             </CardTitle>
             <CardDescription>
-              Leverage and volatility analysis for your selected trade.
+              Análise de alavancagem e volatilidade para a sua negociação.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -346,13 +346,13 @@ export default function RiskCalculator() {
             {aiInsight && !isLoading && (
               <div className="space-y-4 pt-2">
                 <div>
-                  <h4 className="font-medium">Leverage Recommendation</h4>
+                  <h4 className="font-medium">Recomendação de Alavancagem</h4>
                   <p className="text-muted-foreground">{aiInsight.leverageRecommendation}</p>
                 </div>
                 <Separator />
                 <div>
                   <h4 className="font-medium flex items-center gap-1">
-                    <AlertTriangle size={16} className="text-accent" /> Volatility Warning
+                    <AlertTriangle size={16} className="text-accent" /> Aviso de Volatilidade
                   </h4>
                   <p className="text-muted-foreground">{aiInsight.volatilityWarning}</p>
                 </div>
@@ -360,7 +360,7 @@ export default function RiskCalculator() {
             )}
             {!isLoading && !aiInsight && (
               <div className="text-center text-muted-foreground pt-4 pb-8">
-                <p>AI insights will be generated with your results.</p>
+                <p>Os insights de IA serão gerados com seus resultados.</p>
               </div>
             )}
           </CardContent>

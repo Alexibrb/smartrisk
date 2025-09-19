@@ -6,10 +6,10 @@ export default function Home() {
       <div className="w-full max-w-5xl space-y-8">
         <header className="text-center">
           <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-5xl lg:text-6xl font-headline">
-            RiskWise Calculator
+            Calculadora RiskWise
           </h1>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Calculate your position size with confidence. Make smarter trading decisions based on your risk tolerance and capital.
+            Calcule o tamanho da sua posição com confiança. Tome decisões de negociação mais inteligentes com base na sua tolerância ao risco e capital.
           </p>
         </header>
         <RiskCalculator />
