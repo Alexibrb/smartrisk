@@ -50,6 +50,7 @@ import {
   Target,
   TrendingUp,
   Wallet,
+  Binary,
 } from 'lucide-react';
 
 const formSchema = z.object({
@@ -64,6 +65,10 @@ const formSchema = z.object({
   stopLoss: z.coerce.number().positive({ message: 'O stop loss deve ser positivo.' }),
   pointValue: z.coerce.number().positive({ message: 'O valor do ponto deve ser positivo.' }),
   rewardRatio: z.coerce.number().positive({ message: 'A relação de retorno deve ser positiva.' }),
+  lotPrecision: z.coerce
+    .number()
+    .min(0, { message: 'A precisão não pode ser negativa.' })
+    .max(8, { message: 'A precisão não pode exceder 8.' }),
 });
 
 
@@ -87,15 +92,15 @@ const assetPointValues: Record<string, number> = {
 };
 
 const assetLotPrecision: Record<string, number> = {
-  'WINZ24': 0, // Contratos inteiros
-  'WDOZ24': 0, // Contratos inteiros
-  'ES': 0,       // Contratos inteiros
-  'NQ': 0,       // Contratos inteiros
-  'EUR/USD': 2,  // Lotes com 2 casas decimais (ex: 0.01)
+  'WINZ24': 0,
+  'WDOZ24': 0,
+  'ES': 0,
+  'NQ': 0,
+  'EUR/USD': 2,
   'GBP/USD': 2,
   'USD/JPY': 2,
   'XAU/USD': 2,
-  'BTC/USD': 3,  // Bitcoin pode ter mais precisão
+  'BTC/USD': 3,
 };
 
 export default function RiskCalculator() {
@@ -115,6 +120,7 @@ export default function RiskCalculator() {
       stopLoss: 150,
       pointValue: 0.2,
       rewardRatio: 2,
+      lotPrecision: 0,
     },
   });
 
@@ -125,8 +131,13 @@ export default function RiskCalculator() {
   const selectedAsset = watch('assetTicker');
 
   useEffect(() => {
-    if (selectedAsset && assetPointValues[selectedAsset]) {
-      setValue('pointValue', assetPointValues[selectedAsset]);
+    if (selectedAsset) {
+      if (assetPointValues[selectedAsset]) {
+        setValue('pointValue', assetPointValues[selectedAsset]);
+      }
+      if (assetLotPrecision[selectedAsset] !== undefined) {
+        setValue('lotPrecision', assetLotPrecision[selectedAsset]);
+      }
     }
   }, [selectedAsset, setValue]);
 
@@ -150,13 +161,12 @@ export default function RiskCalculator() {
       const lotSize = riskAmountValue / (values.stopLoss * values.pointValue);
       const rewardRatioValue = values.rewardRatio;
       const potentialProfit = riskAmountValue * rewardRatioValue;
-      const lotSizePrecision = assetLotPrecision[values.assetTicker] ?? 2;
-
+      
       setResult({
         riskAmount: riskAmountValue,
         lotSize,
         potentialProfit,
-        lotSizePrecision,
+        lotSizePrecision: values.lotPrecision,
       });
 
       const insight = await volatilityAwareLeverageRecommendation({
@@ -330,9 +340,27 @@ export default function RiskCalculator() {
                   )}
                 />
               </div>
-
+              
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                <FormField
+                 <FormField
+                  control={form.control}
+                  name="lotPrecision"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="flex items-center gap-2">
+                        <Binary size={16} /> Precisão do Lote
+                      </FormLabel>
+                      <FormControl>
+                        <Input type="number" min="0" max="8" step="1" {...field} />
+                      </FormControl>
+                      <FormDescription>
+                        Nº de casas decimais.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
                   control={form.control}
                   name="pointValue"
                   render={({ field }) => (
@@ -347,26 +375,27 @@ export default function RiskCalculator() {
                     </FormItem>
                   )}
                 />
-
-                <FormField
-                  control={form.control}
-                  name="rewardRatio"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2">
-                        <Repeat size={16} /> Retorno/Risco (x)
-                      </FormLabel>
-                       <FormControl>
-                        <Input type="number" placeholder="ex: 2" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        Relação de 2 significa 2:1
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </div>
+
+              <FormField
+                control={form.control}
+                name="rewardRatio"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2">
+                      <Repeat size={16} /> Retorno/Risco (x)
+                    </FormLabel>
+                      <FormControl>
+                      <Input type="number" placeholder="ex: 2" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Relação de 2 significa 2:1
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
             </CardContent>
             <CardFooter>
               <Button type="submit" className="w-full text-lg py-6" disabled={isLoading}>
