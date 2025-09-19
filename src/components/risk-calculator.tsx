@@ -87,7 +87,7 @@ const assetPointValues: Record<string, number> = {
   'ES': 50,
   'ETHUSD': 0.01,
   'EUR/USD': 1,
-  'EURCAD': 1,
+  'EURCAD': 0.7255,
   'fra40': 1,
   'GBP/USD': 1,
   'HK50': 0.013,
