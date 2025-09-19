@@ -188,9 +188,24 @@ export default function RiskCalculator() {
                     <FormLabel className="flex items-center gap-2">
                       <Landmark size={16} /> Ativo (Ticker)
                     </FormLabel>
-                    <FormControl>
-                        <Input placeholder="ex: WINZ24" {...field} />
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecione um ativo" />
+                        </SelectTrigger>
                       </FormControl>
+                      <SelectContent>
+                        <SelectItem value="WINZ24">WINZ24 (Mini-Índice Brasil)</SelectItem>
+                        <SelectItem value="WDOZ24">WDOZ24 (Mini-Dólar Brasil)</SelectItem>
+                        <SelectItem value="ES">ES (S&P 500 EUA)</SelectItem>
+                        <SelectItem value="NQ">NQ (Nasdaq 100 EUA)</SelectItem>
+                        <SelectItem value="EUR/USD">EUR/USD (Euro/Dólar)</SelectItem>
+                        <SelectItem value="GBP/USD">GBP/USD (Libra/Dólar)</SelectItem>
+                        <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
+                        <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
+                        <SelectItem value="BTC/USD">BTC/USD (Bitcoin)</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
