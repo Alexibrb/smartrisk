@@ -17,7 +17,7 @@ export const assetPointValues: Record<string, number> = {
   'USDCAD': 0.735,
   'USD/JPY': 0.694,
   'WDOZ24': 10,
-  'WINZ24': 0.2,
+  'WINFUT': 0.2,
   'XAU/USD': 1,
 };
 
@@ -40,6 +40,6 @@ export const assetLotPrecision: Record<string, number> = {
   'USDCAD': 5,
   'USD/JPY': 3,
   'WDOZ24': 0,
-  'WINZ24': 0,
+  'WINFUT': 0,
   'XAU/USD': 2,
 };

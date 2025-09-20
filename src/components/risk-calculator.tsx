@@ -147,6 +147,14 @@ export default function RiskCalculator() {
         lotSizePrecision: values.lotPrecision,
       });
 
+      if (values.assetTicker === 'WINFUT' && lotSize < 1) {
+        toast({
+          variant: 'destructive',
+          title: 'Aviso de Lote Mínimo',
+          description: `O lote calculado para WINFUT é ${lotSize.toFixed(2)}, que é menor que o mínimo de 1 contrato.`,
+        });
+      }
+
       const insight = await volatilityAwareLeverageRecommendation({
         assetTicker: values.assetTicker,
         rewardRatio: values.rewardRatio,
@@ -306,7 +314,7 @@ export default function RiskCalculator() {
                             <SelectItem value="USDCAD">USD/CAD (Dólar/Dólar Canadense)</SelectItem>
                             <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
                             <SelectItem value="WDOZ24">WDOZ24 (Mini-Dólar Brasil)</SelectItem>
-                            <SelectItem value="WINZ24">WINZ24 (Mini-Índice Brasil)</SelectItem>
+                            <SelectItem value="WINFUT">WINFUT (Mini-Índice Brasil)</SelectItem>
                             <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
                           </SelectContent>
                         </Select>
