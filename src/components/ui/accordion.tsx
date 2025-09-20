@@ -34,7 +34,7 @@ const AccordionTrigger = React.forwardRef<
       {...props}
     >
       {children}
-      <ChevronDown className="h-6 w-6 shrink-0 transition-transform duration-200 mr-6" />
+      {/* Default Chevron Icon is removed if not passed as a child */}
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ))

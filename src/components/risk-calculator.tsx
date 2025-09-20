@@ -36,15 +36,16 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import {
   Calculator,
+  ChevronDown,
+  Database,
   DollarSign,
   Landmark,
   Percent,
+  PlusCircle,
   Repeat,
   Target,
   TrendingUp,
   Wallet,
-  Database,
-  PlusCircle,
 } from 'lucide-react';
 import { AssetDataTable } from './asset-data-table';
 import { initialAssetLotPrecision, initialAssetPointValues } from '@/lib/asset-data';
@@ -466,25 +467,33 @@ export default function RiskCalculator() {
       <Accordion type="single" collapsible className="w-full">
         <AccordionItem value="item-1">
           <Card className="shadow-lg">
-              <div className="flex items-center justify-between w-full cursor-pointer hover:bg-primary/80 rounded-t-lg transition-colors group">
-                <AccordionTrigger className="flex-grow p-6 text-left group-hover:text-primary-foreground">
+              <div className="flex items-center justify-between w-full rounded-t-lg transition-colors group">
+                <div className="flex-grow p-6 text-left ">
                     <div className="flex items-center">
                         <div>
                             <CardTitle className="flex items-center gap-2 font-headline">
-                                <Database className="text-primary group-hover:text-primary-foreground" />
+                                <Database className="text-primary " />
                                 Dados dos Ativos
                             </CardTitle>
-                            <CardDescription className="mt-1.5 group-hover:text-primary-foreground/80">
+                            <CardDescription className="mt-1.5 ">
                                 Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
                             </CardDescription>
                         </div>
                     </div>
-                </AccordionTrigger>
+                </div>
                 <div className="pr-6">
                   <Button onClick={handleAddNewAsset} variant="secondary">
                     <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Ativo
                   </Button>
                 </div>
+                <AccordionTrigger asChild>
+                  <div className="pr-6">
+                    <Button variant="outline">
+                      Expandir Dados
+                      <ChevronDown className="ml-2 h-4 w-4 shrink-0 transition-transform duration-200" />
+                    </Button>
+                  </div>
+                </AccordionTrigger>
               </div>
             <AccordionContent>
               <AssetDataTable 
