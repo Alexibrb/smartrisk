@@ -43,7 +43,6 @@ import {
   Target,
   TrendingUp,
   Wallet,
-  Binary,
   Database,
   PlusCircle,
 } from 'lucide-react';
@@ -380,42 +379,6 @@ export default function RiskCalculator() {
                         </FormLabel>
                         <FormControl>
                           <Input type="number" placeholder="ex: 150" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="lotPrecision"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="flex items-center gap-2">
-                          <Binary size={16} /> Precisão do Lote
-                        </FormLabel>
-                        <FormControl>
-                          <Input type="number" min="0" max="8" step="1" {...field} readOnly className="font-medium bg-muted/50" />
-                        </FormControl>
-                        <FormDescription>
-                          Nº de casas decimais.
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="pointValue"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="flex items-center gap-2">
-                          <DollarSign size={16} /> Valor do Ponto ($)
-                        </FormLabel>
-                        <FormControl>
-                          <Input type="number" readOnly className="font-medium bg-muted/50" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
