@@ -88,7 +88,7 @@ export default function RiskCalculator() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const storedAssets = localStorage.getItem('riskwise-assets');
+    const storedAssets = localStorage.getItem('smartrisk-assets');
     if (storedAssets) {
       setAssets(JSON.parse(storedAssets));
     } else {
@@ -103,7 +103,7 @@ export default function RiskCalculator() {
 
   useEffect(() => {
     if (assets.length > 0) {
-      localStorage.setItem('riskwise-assets', JSON.stringify(assets));
+      localStorage.setItem('smartrisk-assets', JSON.stringify(assets));
     }
   }, [assets]);
 

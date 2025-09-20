@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'Calculadora RiskWise',
+  title: 'Calculadora SmartRisk',
   description: 'Uma calculadora de tamanho de posição inteligente para traders, com insights de IA.',
 };
 
