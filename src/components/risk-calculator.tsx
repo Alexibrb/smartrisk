@@ -112,7 +112,7 @@ const assetLotPrecision: Record<string, number> = {
   'EUR/USD': 2,
   'EURCAD': 5,
   'fra40': 1,
-  'GBP/USD': 2,
+  'GBP/USD': 5,
   'HK50': 2,
   'jpn225': 2,
   'NQ': 2,
