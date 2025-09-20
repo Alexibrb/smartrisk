@@ -52,6 +52,8 @@ import {
   Wallet,
   Binary,
 } from 'lucide-react';
+import { AssetDataTable } from './asset-data-table';
+import { assetLotPrecision, assetPointValues } from '@/lib/asset-data';
 
 const formSchema = z.object({
   capital: z.coerce.number().positive({ message: 'O capital deve ser positivo.' }),
@@ -77,52 +79,6 @@ type CalculationResult = {
   lotSize: number;
   potentialProfit: number;
   lotSizePrecision: number;
-};
-
-const assetPointValues: Record<string, number> = {
-  'AUDCAD': 0.7255,
-  'AUDJPY': 0.6759,
-  'AUDUSD': 1,
-  'BTC/USD': 0.01,
-  'ES': 50,
-  'ETHUSD': 0.01,
-  'EUR/USD': 1,
-  'EURCAD': 0.7255,
-  'fra40': 0.1174,
-  'GBP/USD': 1,
-  'HK50': 0.013,
-  'jpn225': 0.0676,
-  'NQ': 1,
-  'uk100': 0.1347,
-  'US30': 1,
-  'USDCAD': 0.735,
-  'USD/JPY': 0.694,
-  'WDOZ24': 10,
-  'WINZ24': 0.2,
-  'XAU/USD': 1,
-};
-
-const assetLotPrecision: Record<string, number> = {
-  'AUDCAD': 5,
-  'AUDJPY': 3,
-  'AUDUSD': 2,
-  'BTC/USD': 2,
-  'ES': 2,
-  'ETHUSD': 2,
-  'EUR/USD': 2,
-  'EURCAD': 5,
-  'fra40': 1,
-  'GBP/USD': 5,
-  'HK50': 2,
-  'jpn225': 1,
-  'NQ': 2,
-  'uk100': 1,
-  'US30': 2,
-  'USDCAD': 5,
-  'USD/JPY': 3,
-  'WDOZ24': 0,
-  'WINZ24': 0,
-  'XAU/USD': 2,
 };
 
 export default function RiskCalculator() {
@@ -209,325 +165,328 @@ export default function RiskCalculator() {
   }
 
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <Card className="w-full shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 font-headline">
-            <Calculator className="text-primary" />
-            Parâmetros de Negociação
-          </CardTitle>
-          <CardDescription>
-            Insira seus parâmetros de negociação para calcular o tamanho ideal da posição.
-          </CardDescription>
-        </CardHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                 <FormField
-                  control={form.control}
-                  name="capital"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2">
-                        <Wallet size={16} /> Capital ($)
-                      </FormLabel>
-                      <FormControl>
-                        <Input type="number" placeholder="ex: 10000" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="riskType"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel>Tipo de Risco</FormLabel>
-                      <FormControl>
-                        <RadioGroup
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                          className="flex space-x-4"
-                        >
-                          <FormItem className="flex items-center space-x-2 space-y-0">
-                            <FormControl>
-                              <RadioGroupItem value="percentage" />
-                            </FormControl>
-                            <FormLabel className="font-normal">
-                              Porcentagem
-                            </FormLabel>
-                          </FormItem>
-                          <FormItem className="flex items-center space-x-2 space-y-0">
-                            <FormControl>
-                              <RadioGroupItem value="value" />
-                            </FormControl>
-                            <FormLabel className="font-normal">
-                              Valor
-                            </FormLabel>
-                          </FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+    <div className="space-y-8">
+      <div className="grid gap-8 md:grid-cols-2">
+        <Card className="w-full shadow-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 font-headline">
+              <Calculator className="text-primary" />
+              Parâmetros de Negociação
+            </CardTitle>
+            <CardDescription>
+              Insira seus parâmetros de negociação para calcular o tamanho ideal da posição.
+            </CardDescription>
+          </CardHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="capital"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <Wallet size={16} /> Capital ($)
+                        </FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="ex: 10000" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="riskType"
+                    render={({ field }) => (
+                      <FormItem className="space-y-3">
+                        <FormLabel>Tipo de Risco</FormLabel>
+                        <FormControl>
+                          <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            className="flex space-x-4"
+                          >
+                            <FormItem className="flex items-center space-x-2 space-y-0">
+                              <FormControl>
+                                <RadioGroupItem value="percentage" />
+                              </FormControl>
+                              <FormLabel className="font-normal">
+                                Porcentagem
+                              </FormLabel>
+                            </FormItem>
+                            <FormItem className="flex items-center space-x-2 space-y-0">
+                              <FormControl>
+                                <RadioGroupItem value="value" />
+                              </FormControl>
+                              <FormLabel className="font-normal">
+                                Valor
+                              </FormLabel>
+                            </FormItem>
+                          </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
 
-               {riskType === 'percentage' && (
+                {riskType === 'percentage' && (
+                  <FormField
+                    control={form.control}
+                    name="riskPercentage"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <Percent size={16} /> Risco por Operação (%)
+                        </FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="ex: 1" step="0.1" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+
                 <FormField
                   control={form.control}
-                  name="riskPercentage"
+                  name="riskValue"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        <Percent size={16} /> Risco por Operação (%)
+                        <DollarSign size={16} /> Valor em Risco ($)
                       </FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="ex: 1" step="0.1" {...field} />
+                        <Input 
+                          type="number" 
+                          placeholder="ex: 100" 
+                          {...field} 
+                          readOnly={riskType === 'percentage'}
+                          className={riskType === 'percentage' ? "font-medium bg-muted/50" : ""}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-              )}
 
-              <FormField
-                control={form.control}
-                name="riskValue"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      <DollarSign size={16} /> Valor em Risco ($)
-                    </FormLabel>
-                    <FormControl>
-                      <Input 
-                        type="number" 
-                        placeholder="ex: 100" 
-                        {...field} 
-                        readOnly={riskType === 'percentage'}
-                        className={riskType === 'percentage' ? "font-medium bg-muted/50" : ""}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                 <FormField
-                  control={form.control}
-                  name="assetTicker"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2">
-                        <Landmark size={16} /> Ativo (Ticker)
-                      </FormLabel>
-                       <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="assetTicker"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <Landmark size={16} /> Ativo (Ticker)
+                        </FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione um ativo" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="AUDCAD">AUD/CAD (Dólar Australiano/Dólar Canadense)</SelectItem>
+                            <SelectItem value="AUDJPY">AUD/JPY (Dólar Australiano/Iene)</SelectItem>
+                            <SelectItem value="AUDUSD">AUD/USD (Dólar Australiano/Dólar)</SelectItem>
+                            <SelectItem value="BTC/USD">BTC/USD (Bitcoin)</SelectItem>
+                            <SelectItem value="ES">ES (S&P 500 EUA)</SelectItem>
+                            <SelectItem value="ETHUSD">ETH/USD (Ethereum)</SelectItem>
+                            <SelectItem value="EUR/USD">EUR/USD (Euro/Dólar)</SelectItem>
+                            <SelectItem value="EURCAD">EUR/CAD (Euro/Dólar Canadense)</SelectItem>
+                            <SelectItem value="fra40">FRA40 (Índice Francês)</SelectItem>
+                            <SelectItem value="GBP/USD">GBP/USD (Libra/Dólar)</SelectItem>
+                            <SelectItem value="HK50">HK50 (Hang Seng Hong Kong)</SelectItem>
+                            <SelectItem value="jpn225">JPN225 (Nikkei 225 Japão)</SelectItem>
+                            <SelectItem value="NQ">NQ (Nasdaq 100 EUA)</SelectItem>
+                            <SelectItem value="uk100">UK100 (FTSE 100 Reino Unido)</SelectItem>
+                            <SelectItem value="US30">US30 (Dow Jones EUA)</SelectItem>
+                            <SelectItem value="USDCAD">USD/CAD (Dólar/Dólar Canadense)</SelectItem>
+                            <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
+                            <SelectItem value="WDOZ24">WDOZ24 (Mini-Dólar Brasil)</SelectItem>
+                            <SelectItem value="WINZ24">WINZ24 (Mini-Índice Brasil)</SelectItem>
+                            <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="stopLoss"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <Target size={16} /> Stop Loss (pontos)
+                        </FormLabel>
                         <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecione um ativo" />
-                          </SelectTrigger>
+                          <Input type="number" placeholder="ex: 150" {...field} />
                         </FormControl>
-                        <SelectContent>
-                          <SelectItem value="AUDCAD">AUD/CAD (Dólar Australiano/Dólar Canadense)</SelectItem>
-                          <SelectItem value="AUDJPY">AUD/JPY (Dólar Australiano/Iene)</SelectItem>
-                          <SelectItem value="AUDUSD">AUD/USD (Dólar Australiano/Dólar)</SelectItem>
-                          <SelectItem value="BTC/USD">BTC/USD (Bitcoin)</SelectItem>
-                          <SelectItem value="ES">ES (S&P 500 EUA)</SelectItem>
-                          <SelectItem value="ETHUSD">ETH/USD (Ethereum)</SelectItem>
-                          <SelectItem value="EUR/USD">EUR/USD (Euro/Dólar)</SelectItem>
-                          <SelectItem value="EURCAD">EUR/CAD (Euro/Dólar Canadense)</SelectItem>
-                          <SelectItem value="fra40">FRA40 (Índice Francês)</SelectItem>
-                          <SelectItem value="GBP/USD">GBP/USD (Libra/Dólar)</SelectItem>
-                          <SelectItem value="HK50">HK50 (Hang Seng Hong Kong)</SelectItem>
-                          <SelectItem value="jpn225">JPN225 (Nikkei 225 Japão)</SelectItem>
-                          <SelectItem value="NQ">NQ (Nasdaq 100 EUA)</SelectItem>
-                          <SelectItem value="uk100">UK100 (FTSE 100 Reino Unido)</SelectItem>
-                          <SelectItem value="US30">US30 (Dow Jones EUA)</SelectItem>
-                          <SelectItem value="USDCAD">USD/CAD (Dólar/Dólar Canadense)</SelectItem>
-                          <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
-                          <SelectItem value="WDOZ24">WDOZ24 (Mini-Dólar Brasil)</SelectItem>
-                          <SelectItem value="WINZ24">WINZ24 (Mini-Índice Brasil)</SelectItem>
-                          <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="lotPrecision"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <Binary size={16} /> Precisão do Lote
+                        </FormLabel>
+                        <FormControl>
+                          <Input type="number" min="0" max="8" step="1" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Nº de casas decimais.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="pointValue"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center gap-2">
+                          <DollarSign size={16} /> Valor do Ponto ($)
+                        </FormLabel>
+                        <FormControl>
+                          <Input type="number" readOnly className="font-medium bg-muted/50" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
                   control={form.control}
-                  name="stopLoss"
+                  name="rewardRatio"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        <Target size={16} /> Stop Loss (pontos)
+                        <Repeat size={16} /> Retorno/Risco (x)
                       </FormLabel>
-                      <FormControl>
-                        <Input type="number" placeholder="ex: 150" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                 <FormField
-                  control={form.control}
-                  name="lotPrecision"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2">
-                        <Binary size={16} /> Precisão do Lote
-                      </FormLabel>
-                      <FormControl>
-                        <Input type="number" min="0" max="8" step="1" {...field} />
+                        <FormControl>
+                        <Input type="number" placeholder="ex: 2" {...field} />
                       </FormControl>
                       <FormDescription>
-                        Nº de casas decimais.
+                        Relação de 2 significa 2:1
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                 <FormField
-                  control={form.control}
-                  name="pointValue"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2">
-                        <DollarSign size={16} /> Valor do Ponto ($)
-                      </FormLabel>
-                      <FormControl>
-                        <Input type="number" readOnly className="font-medium bg-muted/50" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
 
-              <FormField
-                control={form.control}
-                name="rewardRatio"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center gap-2">
-                      <Repeat size={16} /> Retorno/Risco (x)
-                    </FormLabel>
-                      <FormControl>
-                      <Input type="number" placeholder="ex: 2" {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      Relação de 2 significa 2:1
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              </CardContent>
+              <CardFooter>
+                <Button type="submit" className="w-full text-lg py-6" disabled={isLoading}>
+                  {isLoading ? 'Calculando...' : 'Calcular Tamanho da Posição'}
+                </Button>
+              </CardFooter>
+            </form>
+          </Form>
+        </Card>
 
+        <div className="w-full space-y-8">
+          <Card className="shadow-lg">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 font-headline">
+                <TrendingUp className="text-accent" />
+                Resultados do Cálculo
+              </CardTitle>
+              <CardDescription>
+                O tamanho da sua posição calculado com base nos seus parâmetros.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoading && !result && (
+                <div className="space-y-4">
+                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-12 w-full" />
+                </div>
+              )}
+              {result && !isLoading && (
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
+                    <span className="text-muted-foreground">Tamanho do Lote (Contratos)</span>
+                    <span className="font-bold text-lg text-primary font-headline">{result.lotSize.toFixed(result.lotSizePrecision)}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
+                    <span className="text-muted-foreground">Valor em Risco</span>
+                    <span className="font-bold text-lg text-primary font-headline">${result.riskAmount.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
+                    <span className="text-muted-foreground">Lucro Potencial</span>
+                    <span className="font-bold text-lg text-primary font-headline">${result.potentialProfit.toFixed(2)}</span>
+                  </div>
+                </div>
+              )}
+              {!isLoading && !result && (
+                <div className="text-center text-muted-foreground py-10">
+                  <p>Seus resultados aparecerão aqui assim que você calcular.</p>
+                </div>
+              )}
             </CardContent>
-            <CardFooter>
-              <Button type="submit" className="w-full text-lg py-6" disabled={isLoading}>
-                {isLoading ? 'Calculando...' : 'Calcular Tamanho da Posição'}
-              </Button>
-            </CardFooter>
-          </form>
-        </Form>
-      </Card>
-
-      <div className="w-full space-y-8">
-        <Card className="shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-headline">
-              <TrendingUp className="text-accent" />
-              Resultados do Cálculo
-            </CardTitle>
-            <CardDescription>
-              O tamanho da sua posição calculado com base nos seus parâmetros.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoading && !result && (
-              <div className="space-y-4">
-                <Skeleton className="h-12 w-full" />
-                <Skeleton className="h-12 w-full" />
-                <Skeleton className="h-12 w-full" />
-              </div>
-            )}
-            {result && !isLoading && (
-              <div className="space-y-4">
-                <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
-                  <span className="text-muted-foreground">Tamanho do Lote (Contratos)</span>
-                  <span className="font-bold text-lg text-primary font-headline">{result.lotSize.toFixed(result.lotSizePrecision)}</span>
+          </Card>
+          
+          <Card className="shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-lg font-semibold flex items-center gap-2 font-headline">
+                <BrainCircuit className="text-accent" />
+                Insights com IA
+              </CardTitle>
+              <CardDescription>
+                Análise de alavancagem e volatilidade para a sua negociação.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoading && (
+                <div className="space-y-4 pt-2">
+                  <div className="space-y-2">
+                    <Skeleton className="h-5 w-1/3" />
+                    <Skeleton className="h-4 w-full" />
+                  </div>
+                  <div className="space-y-2">
+                    <Skeleton className="h-5 w-1/3" />
+                    <Skeleton className="h-4 w-full" />
+                  </div>
                 </div>
-                <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
-                  <span className="text-muted-foreground">Valor em Risco</span>
-                  <span className="font-bold text-lg text-primary font-headline">${result.riskAmount.toFixed(2)}</span>
+              )}
+              {aiInsight && !isLoading && (
+                <div className="space-y-4 pt-2">
+                  <div>
+                    <h4 className="font-medium">Recomendação de Alavancagem</h4>
+                    <p className="text-muted-foreground">{aiInsight.leverageRecommendation}</p>
+                  </div>
+                  <Separator />
+                  <div>
+                    <h4 className="font-medium flex items-center gap-1">
+                      <AlertTriangle size={16} className="text-accent" /> Aviso de Volatilidade
+                    </h4>
+                    <p className="text-muted-foreground">{aiInsight.volatilityWarning}</p>
+                  </div>
                 </div>
-                <div className="flex justify-between items-center p-4 bg-muted/50 rounded-lg border">
-                  <span className="text-muted-foreground">Lucro Potencial</span>
-                  <span className="font-bold text-lg text-primary font-headline">${result.potentialProfit.toFixed(2)}</span>
+              )}
+              {!isLoading && !aiInsight && (
+                <div className="text-center text-muted-foreground pt-4 pb-8">
+                  <p>Os insights de IA serão gerados com seus resultados.</p>
                 </div>
-              </div>
-            )}
-            {!isLoading && !result && (
-              <div className="text-center text-muted-foreground py-10">
-                <p>Seus resultados aparecerão aqui assim que você calcular.</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-        
-        <Card className="shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold flex items-center gap-2 font-headline">
-              <BrainCircuit className="text-accent" />
-              Insights com IA
-            </CardTitle>
-            <CardDescription>
-              Análise de alavancagem e volatilidade para a sua negociação.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoading && (
-              <div className="space-y-4 pt-2">
-                <div className="space-y-2">
-                  <Skeleton className="h-5 w-1/3" />
-                  <Skeleton className="h-4 w-full" />
-                </div>
-                 <div className="space-y-2">
-                  <Skeleton className="h-5 w-1/3" />
-                  <Skeleton className="h-4 w-full" />
-                </div>
-              </div>
-            )}
-            {aiInsight && !isLoading && (
-              <div className="space-y-4 pt-2">
-                <div>
-                  <h4 className="font-medium">Recomendação de Alavancagem</h4>
-                  <p className="text-muted-foreground">{aiInsight.leverageRecommendation}</p>
-                </div>
-                <Separator />
-                <div>
-                  <h4 className="font-medium flex items-center gap-1">
-                    <AlertTriangle size={16} className="text-accent" /> Aviso de Volatilidade
-                  </h4>
-                  <p className="text-muted-foreground">{aiInsight.volatilityWarning}</p>
-                </div>
-              </div>
-            )}
-            {!isLoading && !aiInsight && (
-              <div className="text-center text-muted-foreground pt-4 pb-8">
-                <p>Os insights de IA serão gerados com seus resultados.</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
+      <AssetDataTable />
     </div>
   );
 }
