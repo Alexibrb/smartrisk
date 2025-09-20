@@ -1,4 +1,4 @@
-export const assetPointValues: Record<string, number> = {
+export const initialAssetPointValues: Record<string, number> = {
   'AUDCAD': 0.7255,
   'AUDJPY': 0.6759,
   'AUDUSD': 1,
@@ -21,7 +21,7 @@ export const assetPointValues: Record<string, number> = {
   'XAU/USD': 1,
 };
 
-export const assetLotPrecision: Record<string, number> = {
+export const initialAssetLotPrecision: Record<string, number> = {
   'AUDCAD': 5,
   'AUDJPY': 3,
   'AUDUSD': 2,

@@ -53,7 +53,7 @@ import {
   Binary,
 } from 'lucide-react';
 import { AssetDataTable } from './asset-data-table';
-import { assetLotPrecision, assetPointValues } from '@/lib/asset-data';
+import { initialAssetLotPrecision, initialAssetPointValues } from '@/lib/asset-data';
 
 const formSchema = z.object({
   capital: z.coerce.number().positive({ message: 'O capital deve ser positivo.' }),
@@ -81,11 +81,39 @@ type CalculationResult = {
   lotSizePrecision: number;
 };
 
+export type Asset = {
+  ticker: string;
+  pointValue: number;
+  lotPrecision: number;
+};
+
+
 export default function RiskCalculator() {
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [aiInsight, setAiInsight] = useState<VolatilityAwareLeverageRecommendationOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [assets, setAssets] = useState<Asset[]>([]);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const storedAssets = localStorage.getItem('riskwise-assets');
+    if (storedAssets) {
+      setAssets(JSON.parse(storedAssets));
+    } else {
+      const initialAssets = Object.keys(initialAssetPointValues).map(ticker => ({
+        ticker,
+        pointValue: initialAssetPointValues[ticker],
+        lotPrecision: initialAssetLotPrecision[ticker],
+      }));
+      setAssets(initialAssets);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (assets.length > 0) {
+      localStorage.setItem('riskwise-assets', JSON.stringify(assets));
+    }
+  }, [assets]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -108,6 +136,17 @@ export default function RiskCalculator() {
   const riskPercentage = watch('riskPercentage');
   const selectedAsset = watch('assetTicker');
 
+  const assetPointValues = assets.reduce((acc, asset) => {
+    acc[asset.ticker] = asset.pointValue;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const assetLotPrecision = assets.reduce((acc, asset) => {
+    acc[asset.ticker] = asset.lotPrecision;
+    return acc;
+  }, {} as Record<string, number>);
+
+
   useEffect(() => {
     if (selectedAsset) {
       if (assetPointValues[selectedAsset]) {
@@ -117,7 +156,7 @@ export default function RiskCalculator() {
         setValue('lotPrecision', assetLotPrecision[selectedAsset]);
       }
     }
-  }, [selectedAsset, setValue]);
+  }, [selectedAsset, setValue, assets]);
 
   useEffect(() => {
     if (riskType === 'percentage') {
@@ -176,6 +215,24 @@ export default function RiskCalculator() {
       setIsLoading(false);
     }
   }
+
+  const handleSaveAsset = (assetToSave: Asset) => {
+    const existingAssetIndex = assets.findIndex(asset => asset.ticker === assetToSave.ticker);
+    if (existingAssetIndex > -1) {
+      const updatedAssets = [...assets];
+      updatedAssets[existingAssetIndex] = assetToSave;
+      setAssets(updatedAssets);
+    } else {
+      setAssets([...assets, assetToSave]);
+    }
+  };
+
+  const handleDeleteAsset = (ticker: string) => {
+    setAssets(assets.filter(asset => asset.ticker !== ticker));
+  };
+
+  const sortedAssets = [...assets].sort((a, b) => a.ticker.localeCompare(b.ticker));
+
 
   return (
     <div className="space-y-8">
@@ -301,26 +358,9 @@ export default function RiskCalculator() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="AUDCAD">AUD/CAD (Dólar Australiano/Dólar Canadense)</SelectItem>
-                            <SelectItem value="AUDJPY">AUD/JPY (Dólar Australiano/Iene)</SelectItem>
-                            <SelectItem value="AUDUSD">AUD/USD (Dólar Australiano/Dólar)</SelectItem>
-                            <SelectItem value="BTC/USD">BTC/USD (Bitcoin)</SelectItem>
-                            <SelectItem value="ES">ES (S&P 500 EUA)</SelectItem>
-                            <SelectItem value="ETHUSD">ETH/USD (Ethereum)</SelectItem>
-                            <SelectItem value="EUR/USD">EUR/USD (Euro/Dólar)</SelectItem>
-                            <SelectItem value="EURCAD">EUR/CAD (Euro/Dólar Canadense)</SelectItem>
-                            <SelectItem value="fra40">FRA40 (Índice Francês)</SelectItem>
-                            <SelectItem value="GBP/USD">GBP/USD (Libra/Dólar)</SelectItem>
-                            <SelectItem value="HK50">HK50 (Hang Seng Hong Kong)</SelectItem>
-                            <SelectItem value="jpn225">JPN225 (Nikkei 225 Japão)</SelectItem>
-                            <SelectItem value="NQ">NQ (Nasdaq 100 EUA)</SelectItem>
-                            <SelectItem value="uk100">UK100 (FTSE 100 Reino Unido)</SelectItem>
-                            <SelectItem value="US30">US30 (Dow Jones EUA)</SelectItem>
-                            <SelectItem value="USDCAD">USD/CAD (Dólar/Dólar Canadense)</SelectItem>
-                            <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
-                            <SelectItem value="WDOFUT">WDOFUT (Mini-Dólar Brasil)</SelectItem>
-                            <SelectItem value="WINFUT">WINFUT (Mini-Índice Brasil)</SelectItem>
-                            <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
+                            {sortedAssets.map(asset => (
+                              <SelectItem key={asset.ticker} value={asset.ticker}>{asset.ticker}</SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -354,7 +394,7 @@ export default function RiskCalculator() {
                           <Binary size={16} /> Precisão do Lote
                         </FormLabel>
                         <FormControl>
-                          <Input type="number" min="0" max="8" step="1" {...field} />
+                          <Input type="number" min="0" max="8" step="1" {...field} readOnly className="font-medium bg-muted/50" />
                         </FormControl>
                         <FormDescription>
                           Nº de casas decimais.
@@ -499,7 +539,11 @@ export default function RiskCalculator() {
           </Card>
         </div>
       </div>
-      <AssetDataTable />
+      <AssetDataTable 
+        assets={sortedAssets} 
+        onSave={handleSaveAsset} 
+        onDelete={handleDeleteAsset} 
+      />
     </div>
   );
 }
