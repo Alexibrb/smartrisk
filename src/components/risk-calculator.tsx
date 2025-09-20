@@ -499,26 +499,26 @@ export default function RiskCalculator() {
       <Accordion type="single" collapsible className="w-full">
         <AccordionItem value="item-1">
           <Card className="shadow-lg">
-            <AccordionTrigger className="w-full p-6">
-              <div className="flex items-center justify-between w-full">
-                <CardHeader className="flex flex-row items-center p-0">
-                    <div className="text-left">
-                      <CardTitle className="flex items-center gap-2 font-headline">
-                        <Database className="text-primary" />
-                        Dados dos Ativos
-                      </CardTitle>
-                      <CardDescription>
-                      Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
-                      </CardDescription>
-                    </div>
-                </CardHeader>
-                <div onClick={(e) => e.stopPropagation()} className="pr-4">
+             <div className="flex items-center justify-between w-full p-6">
+                <AccordionTrigger className="flex-grow p-0">
+                    <CardHeader className="flex flex-row items-center p-0 text-left">
+                        <div>
+                        <CardTitle className="flex items-center gap-2 font-headline">
+                            <Database className="text-primary" />
+                            Dados dos Ativos
+                        </CardTitle>
+                        <CardDescription>
+                            Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
+                        </CardDescription>
+                        </div>
+                    </CardHeader>
+                </AccordionTrigger>
+                <div className="pl-4">
                   <Button onClick={handleAddNewAsset}>
                     <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Ativo
                   </Button>
                 </div>
               </div>
-            </AccordionTrigger>
             <AccordionContent>
               <AssetDataTable 
                 assets={sortedAssets} 
