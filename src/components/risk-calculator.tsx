@@ -91,7 +91,7 @@ const assetPointValues: Record<string, number> = {
   'fra40': 0.1174,
   'GBP/USD': 1,
   'HK50': 0.013,
-  'jpn225': 1,
+  'jpn225': 0.0676,
   'NQ': 1,
   'uk100': 1,
   'US30': 1,
