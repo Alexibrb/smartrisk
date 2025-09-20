@@ -137,6 +137,16 @@ export default function RiskCalculator() {
     try {
       const riskAmountValue = values.riskValue;
       const lotSize = riskAmountValue / (values.stopLoss * values.pointValue);
+      
+      if (values.assetTicker === 'WINFUT' && lotSize < 1) {
+        toast({
+          variant: 'destructive',
+          title: 'Aviso de Lote Mínimo',
+          description: `O lote calculado para WINFUT é ${lotSize.toFixed(2)}, que é menor que o mínimo de 1 contrato. O cálculo não será exibido.`,
+        });
+        return;
+      }
+      
       const rewardRatioValue = values.rewardRatio;
       const potentialProfit = riskAmountValue * rewardRatioValue;
       
@@ -146,14 +156,6 @@ export default function RiskCalculator() {
         potentialProfit,
         lotSizePrecision: values.lotPrecision,
       });
-
-      if (values.assetTicker === 'WINFUT' && lotSize < 1) {
-        toast({
-          variant: 'destructive',
-          title: 'Aviso de Lote Mínimo',
-          description: `O lote calculado para WINFUT é ${lotSize.toFixed(2)}, que é menor que o mínimo de 1 contrato.`,
-        });
-      }
 
       const insight = await volatilityAwareLeverageRecommendation({
         assetTicker: values.assetTicker,
