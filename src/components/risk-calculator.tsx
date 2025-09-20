@@ -114,7 +114,7 @@ const assetLotPrecision: Record<string, number> = {
   'fra40': 1,
   'GBP/USD': 5,
   'HK50': 2,
-  'jpn225': 2,
+  'jpn225': 1,
   'NQ': 2,
   'uk100': 2,
   'US30': 2,
