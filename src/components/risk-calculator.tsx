@@ -466,22 +466,22 @@ export default function RiskCalculator() {
       <Accordion type="single" collapsible className="w-full">
         <AccordionItem value="item-1">
           <Card className="shadow-lg">
-             <div className="flex items-center justify-between w-full">
-                <AccordionTrigger className="flex-grow p-6 text-left hover:bg-muted/50 rounded-t-lg transition-colors">
+              <div className="flex items-center justify-between w-full cursor-pointer hover:bg-primary/80 rounded-t-lg transition-colors group">
+                <AccordionTrigger className="flex-grow p-6 text-left group-hover:text-primary-foreground">
                     <div className="flex items-center">
                         <div>
                             <CardTitle className="flex items-center gap-2 font-headline">
-                                <Database className="text-primary" />
+                                <Database className="text-primary group-hover:text-primary-foreground" />
                                 Dados dos Ativos
                             </CardTitle>
-                            <CardDescription className="mt-1.5">
+                            <CardDescription className="mt-1.5 group-hover:text-primary-foreground/80">
                                 Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
                             </CardDescription>
                         </div>
                     </div>
                 </AccordionTrigger>
                 <div className="pr-6">
-                  <Button onClick={handleAddNewAsset}>
+                  <Button onClick={handleAddNewAsset} variant="secondary">
                     <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Ativo
                   </Button>
                 </div>
