@@ -138,13 +138,15 @@ export default function RiskCalculator() {
       const riskAmountValue = values.riskValue;
       const lotSize = riskAmountValue / (values.stopLoss * values.pointValue);
   
-      if ((values.assetTicker === 'WINFUT' || values.assetTicker === 'WDOZ24') && lotSize < 1) {
+      if ((values.assetTicker === 'WINFUT' || values.assetTicker === 'WDOFUT') && lotSize < 1) {
         const suggestedStop = Math.floor(riskAmountValue / (1 * values.pointValue));
         toast({
           variant: 'destructive',
           title: 'Aviso de Lote Mínimo',
           description: `Lote de ${lotSize.toFixed(2)} é menor que 1. Para operar com 1 lote, seu stop deveria ser de no máximo ${suggestedStop} pontos.`,
+          duration: Infinity,
         });
+        setIsLoading(false);
         return;
       }
       
@@ -316,7 +318,7 @@ export default function RiskCalculator() {
                             <SelectItem value="US30">US30 (Dow Jones EUA)</SelectItem>
                             <SelectItem value="USDCAD">USD/CAD (Dólar/Dólar Canadense)</SelectItem>
                             <SelectItem value="USD/JPY">USD/JPY (Dólar/Iene)</SelectItem>
-                            <SelectItem value="WDOZ24">WDOZ24 (Mini-Dólar Brasil)</SelectItem>
+                            <SelectItem value="WDOFUT">WDOFUT (Mini-Dólar Brasil)</SelectItem>
                             <SelectItem value="WINFUT">WINFUT (Mini-Índice Brasil)</SelectItem>
                             <SelectItem value="XAU/USD">XAU/USD (Ouro)</SelectItem>
                           </SelectContent>
