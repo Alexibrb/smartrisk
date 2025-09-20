@@ -45,10 +45,12 @@ import {
   Wallet,
   Binary,
   Database,
+  PlusCircle,
 } from 'lucide-react';
 import { AssetDataTable } from './asset-data-table';
 import { initialAssetLotPrecision, initialAssetPointValues } from '@/lib/asset-data';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
+import { AssetFormDialog } from './asset-form-dialog';
 
 const formSchema = z.object({
   capital: z.coerce.number().positive({ message: 'O capital deve ser positivo.' }),
@@ -88,6 +90,8 @@ export default function RiskCalculator() {
   const [isLoading, setIsLoading] = useState(false);
   const [assets, setAssets] = useState<Asset[]>([]);
   const { toast } = useToast();
+  const [isAssetDialogOpen, setIsAssetDialogOpen] = useState(false);
+  const [editingAsset, setEditingAsset] = useState<Asset | undefined>(undefined);
 
   useEffect(() => {
     const storedAssets = localStorage.getItem('smartrisk-assets');
@@ -213,11 +217,22 @@ export default function RiskCalculator() {
     } else {
       setAssets([...assets, assetToSave]);
     }
+    setIsAssetDialogOpen(false);
   };
 
   const handleDeleteAsset = (ticker: string) => {
     setAssets(assets.filter(asset => asset.ticker !== ticker));
   };
+  
+  const handleAddNewAsset = () => {
+    setEditingAsset(undefined);
+    setIsAssetDialogOpen(true);
+  }
+
+  const handleEditAsset = (asset: Asset) => {
+      setEditingAsset(asset);
+      setIsAssetDialogOpen(true);
+  }
 
   const sortedAssets = [...assets].sort((a, b) => a.ticker.localeCompare(b.ticker));
 
@@ -485,28 +500,42 @@ export default function RiskCalculator() {
         <AccordionItem value="item-1">
           <Card className="shadow-lg">
             <AccordionTrigger className="w-full p-6">
-              <CardHeader className="flex flex-row items-center justify-between p-0">
-                  <div className="text-left">
-                    <CardTitle className="flex items-center gap-2 font-headline">
-                      <Database className="text-primary" />
-                      Dados dos Ativos
-                    </CardTitle>
-                    <CardDescription>
-                    Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
-                    </CardDescription>
-                  </div>
+              <div className="flex items-center justify-between w-full">
+                <CardHeader className="flex flex-row items-center p-0">
+                    <div className="text-left">
+                      <CardTitle className="flex items-center gap-2 font-headline">
+                        <Database className="text-primary" />
+                        Dados dos Ativos
+                      </CardTitle>
+                      <CardDescription>
+                      Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
+                      </CardDescription>
+                    </div>
                 </CardHeader>
+                <div onClick={(e) => e.stopPropagation()} className="pr-4">
+                  <Button onClick={handleAddNewAsset}>
+                    <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Ativo
+                  </Button>
+                </div>
+              </div>
             </AccordionTrigger>
             <AccordionContent>
               <AssetDataTable 
                 assets={sortedAssets} 
-                onSave={handleSaveAsset} 
+                onEdit={handleEditAsset} 
                 onDelete={handleDeleteAsset} 
               />
             </AccordionContent>
           </Card>
         </AccordionItem>
       </Accordion>
+
+      <AssetFormDialog
+        isOpen={isAssetDialogOpen}
+        onOpenChange={setIsAssetDialogOpen}
+        onSave={handleSaveAsset}
+        asset={editingAsset}
+      />
     </div>
   );
 }

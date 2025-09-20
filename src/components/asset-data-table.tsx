@@ -12,77 +12,47 @@ import {
 import { CardContent } from "./ui/card"
 import type { Asset } from "./risk-calculator"
 import { Button } from "./ui/button"
-import { Pencil, PlusCircle, Trash2 } from "lucide-react"
-import { AssetFormDialog } from "./asset-form-dialog"
+import { Pencil, Trash2 } from "lucide-react"
 
 interface AssetDataTableProps {
     assets: Asset[];
-    onSave: (asset: Asset) => void;
+    onEdit: (asset: Asset) => void;
     onDelete: (ticker: string) => void;
 }
 
-export function AssetDataTable({ assets, onSave, onDelete }: AssetDataTableProps) {
-    const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-    const [editingAsset, setEditingAsset] = React.useState<Asset | undefined>(undefined);
-
-    const handleAddNew = () => {
-        setEditingAsset(undefined);
-        setIsDialogOpen(true);
-    }
-
-    const handleEdit = (asset: Asset) => {
-        setEditingAsset(asset);
-        setIsDialogOpen(true);
-    }
-
-    const handleSave = (asset: Asset) => {
-        onSave(asset);
-        setIsDialogOpen(false);
-    }
-
+export function AssetDataTable({ assets, onEdit, onDelete }: AssetDataTableProps) {
 
   return (
-    <>
-        <CardContent>
-            <div className="flex justify-end mb-4">
-              <Button onClick={handleAddNew}><PlusCircle className="mr-2 h-4 w-4" /> Adicionar Ativo</Button>
-            </div>
-            <Table>
-            <TableHeader>
-                <TableRow>
-                <TableHead>Ticker do Ativo</TableHead>
-                <TableHead className="text-right">Precisão do Lote</TableHead>
-                <TableHead className="text-right">Valor do Ponto ($)</TableHead>
-                <TableHead className="text-right w-[140px]">Ações</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {assets.map((asset) => (
-                <TableRow key={asset.ticker}>
-                    <TableCell className="font-medium">{asset.ticker}</TableCell>
-                    <TableCell className="text-right">{asset.lotPrecision}</TableCell>
-                    <TableCell className="text-right">{asset.pointValue}</TableCell>
-                    <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                            <Button variant="ghost" size="icon" onClick={() => handleEdit(asset)}>
-                                <Pencil className="h-4 w-4" />
-                            </Button>
-                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => onDelete(asset.ticker)}>
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    </TableCell>
-                </TableRow>
-                ))}
-            </TableBody>
-            </Table>
-        </CardContent>
-    <AssetFormDialog
-        isOpen={isDialogOpen}
-        onOpenChange={setIsDialogOpen}
-        onSave={handleSave}
-        asset={editingAsset}
-    />
-    </>
+    <CardContent>
+        <Table>
+        <TableHeader>
+            <TableRow>
+            <TableHead>Ticker do Ativo</TableHead>
+            <TableHead className="text-right">Precisão do Lote</TableHead>
+            <TableHead className="text-right">Valor do Ponto ($)</TableHead>
+            <TableHead className="text-right w-[140px]">Ações</TableHead>
+            </TableRow>
+        </TableHeader>
+        <TableBody>
+            {assets.map((asset) => (
+            <TableRow key={asset.ticker}>
+                <TableCell className="font-medium">{asset.ticker}</TableCell>
+                <TableCell className="text-right">{asset.lotPrecision}</TableCell>
+                <TableCell className="text-right">{asset.pointValue}</TableCell>
+                <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                        <Button variant="ghost" size="icon" onClick={() => onEdit(asset)}>
+                            <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => onDelete(asset.ticker)}>
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </TableCell>
+            </TableRow>
+            ))}
+        </TableBody>
+        </Table>
+    </CardContent>
   )
 }
