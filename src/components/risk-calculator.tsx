@@ -467,7 +467,8 @@ export default function RiskCalculator() {
       <Accordion type="single" collapsible className="w-full">
         <AccordionItem value="item-1">
           <Card className="shadow-lg">
-              <div className="flex items-center justify-between w-full rounded-t-lg transition-colors group">
+            <AccordionTrigger asChild>
+              <div className="flex items-center justify-between w-full rounded-t-lg transition-colors cursor-pointer group hover:bg-primary/50">
                 <div className="flex-grow p-6 text-left ">
                     <div className="flex items-center">
                         <div>
@@ -482,19 +483,18 @@ export default function RiskCalculator() {
                     </div>
                 </div>
                 <div className="pr-6">
-                  <Button onClick={handleAddNewAsset} variant="secondary">
+                  <Button onClick={(e) => { e.stopPropagation(); handleAddNewAsset();}} >
                     <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Ativo
                   </Button>
                 </div>
-                <AccordionTrigger asChild>
-                  <div className="pr-6">
+                <div className="pr-6">
                     <Button variant="outline">
                       Expandir Dados
-                      <ChevronDown className="ml-2 h-4 w-4 shrink-0 transition-transform duration-200" />
+                      <ChevronDown className="ml-2 h-5 w-5 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180" />
                     </Button>
-                  </div>
-                </AccordionTrigger>
+                </div>
               </div>
+            </AccordionTrigger>
             <AccordionContent>
               <AssetDataTable 
                 assets={sortedAssets} 
