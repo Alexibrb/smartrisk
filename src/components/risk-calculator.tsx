@@ -4,10 +4,6 @@ import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import {
-  volatilityAwareLeverageRecommendation,
-  type VolatilityAwareLeverageRecommendationOutput,
-} from '@/ai/flows/volatility-aware-leverage-recommendation';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -40,8 +36,6 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import {
-  AlertTriangle,
-  BrainCircuit,
   Calculator,
   DollarSign,
   Landmark,
@@ -90,7 +84,6 @@ export type Asset = {
 
 export default function RiskCalculator() {
   const [result, setResult] = useState<CalculationResult | null>(null);
-  const [aiInsight, setAiInsight] = useState<VolatilityAwareLeverageRecommendationOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [assets, setAssets] = useState<Asset[]>([]);
   const { toast } = useToast();
@@ -171,7 +164,6 @@ export default function RiskCalculator() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setResult(null);
-    setAiInsight(null);
   
     try {
       const riskAmountValue = values.riskValue;
@@ -199,17 +191,12 @@ export default function RiskCalculator() {
         lotSizePrecision: values.lotPrecision,
       });
   
-      const insight = await volatilityAwareLeverageRecommendation({
-        assetTicker: values.assetTicker,
-        rewardRatio: values.rewardRatio,
-      });
-      setAiInsight(insight);
     } catch (error) {
-      console.error('Cálculo ou chamada de IA falhou:', error);
+      console.error('Cálculo falhou:', error);
       toast({
         variant: 'destructive',
         title: 'Ocorreu um erro',
-        description: 'Falha ao obter insights de IA. Por favor, tente novamente.',
+        description: 'Falha ao calcular. Por favor, tente novamente.',
       });
     } finally {
       setIsLoading(false);
@@ -487,52 +474,6 @@ export default function RiskCalculator() {
               {!isLoading && !result && (
                 <div className="text-center text-muted-foreground py-10">
                   <p>Seus resultados aparecerão aqui assim que você calcular.</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-          
-          <Card className="shadow-lg">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold flex items-center gap-2 font-headline">
-                <BrainCircuit className="text-accent" />
-                Insights com IA
-              </CardTitle>
-              <CardDescription>
-                Análise de alavancagem e volatilidade para a sua negociação.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {isLoading && (
-                <div className="space-y-4 pt-2">
-                  <div className="space-y-2">
-                    <Skeleton className="h-5 w-1/3" />
-                    <Skeleton className="h-4 w-full" />
-                  </div>
-                  <div className="space-y-2">
-                    <Skeleton className="h-5 w-1/3" />
-                    <Skeleton className="h-4 w-full" />
-                  </div>
-                </div>
-              )}
-              {aiInsight && !isLoading && (
-                <div className="space-y-4 pt-2">
-                  <div>
-                    <h4 className="font-medium">Recomendação de Alavancagem</h4>
-                    <p className="text-muted-foreground">{aiInsight.leverageRecommendation}</p>
-                  </div>
-                  <Separator />
-                  <div>
-                    <h4 className="font-medium flex items-center gap-1">
-                      <AlertTriangle size={16} className="text-accent" /> Aviso de Volatilidade
-                    </h4>
-                    <p className="text-muted-foreground">{aiInsight.volatilityWarning}</p>
-                  </div>
-                </div>
-              )}
-              {!isLoading && !aiInsight && (
-                <div className="text-center text-muted-foreground pt-4 pb-8">
-                  <p>Os insights de IA serão gerados com seus resultados.</p>
                 </div>
               )}
             </CardContent>
