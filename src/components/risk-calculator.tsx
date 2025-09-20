@@ -65,13 +65,7 @@ const formSchema = z.object({
   rewardRatio: z.coerce.number().positive({ message: 'A relação de retorno deve ser positiva.' }),
 });
 
-const internalFormSchema = formSchema.extend({
-  pointValue: z.coerce.number().positive({ message: 'O valor do ponto deve ser positivo.' }),
-  lotPrecision: z.coerce
-    .number()
-    .min(0, { message: 'A precisão não pode ser negativa.' })
-    .max(8, { message: 'A precisão não pode exceder 8.' }),
-});
+const internalFormSchema = formSchema.extend({});
 
 
 type CalculationResult = {
@@ -126,8 +120,6 @@ export default function RiskCalculator() {
       assetTicker: 'XAU/USD',
       stopLoss: 100,
       rewardRatio: 2,
-      pointValue: 1,
-      lotPrecision: 2,
     },
   });
 
@@ -147,17 +139,9 @@ export default function RiskCalculator() {
     return acc;
   }, {} as Record<string, number>);
 
+  const currentPointValue = selectedAsset ? assetPointValues[selectedAsset] : 1;
+  const currentLotPrecision = selectedAsset ? assetLotPrecision[selectedAsset] : 2;
 
-  useEffect(() => {
-    if (selectedAsset) {
-      if (assetPointValues[selectedAsset]) {
-        setValue('pointValue', assetPointValues[selectedAsset]);
-      }
-      if (assetLotPrecision[selectedAsset] !== undefined) {
-        setValue('lotPrecision', assetLotPrecision[selectedAsset]);
-      }
-    }
-  }, [selectedAsset, setValue, assets, assetLotPrecision, assetPointValues]);
 
   useEffect(() => {
     if (riskType === 'percentage') {
@@ -175,10 +159,10 @@ export default function RiskCalculator() {
   
     try {
       const riskAmountValue = values.riskValue;
-      const lotSize = riskAmountValue / (values.stopLoss * values.pointValue);
+      const lotSize = riskAmountValue / (values.stopLoss * currentPointValue);
   
       if ((values.assetTicker === 'WINFUT' || values.assetTicker === 'WDOFUT') && lotSize < 1) {
-        const suggestedStop = Math.floor(riskAmountValue / (1 * values.pointValue));
+        const suggestedStop = Math.floor(riskAmountValue / (1 * currentPointValue));
         toast({
           variant: 'destructive',
           title: 'Aviso de Lote Mínimo',
@@ -197,7 +181,7 @@ export default function RiskCalculator() {
         riskAmount: riskAmountValue,
         lotSize,
         potentialProfit,
-        lotSizePrecision: values.lotPrecision,
+        lotSizePrecision: currentLotPrecision,
       });
   
     } catch (error) {
@@ -468,7 +452,7 @@ export default function RiskCalculator() {
         <AccordionItem value="item-1">
           <Card className="shadow-lg">
             <AccordionTrigger asChild>
-              <div className="flex items-center justify-between w-full rounded-t-lg transition-colors cursor-pointer group hover:bg-primary/50">
+              <div className="flex items-center justify-between w-full rounded-t-lg transition-colors cursor-pointer group">
                 <div className="flex-grow p-6 text-left ">
                     <div className="flex items-center">
                         <div>
