@@ -12,7 +12,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card"
 import type { Asset } from "./risk-calculator"
 import { Button } from "./ui/button"
-import { Pencil, PlusCircle, Trash2 } from "lucide-react"
+import { Database, Pencil, PlusCircle, Trash2 } from "lucide-react"
 import { AssetFormDialog } from "./asset-form-dialog"
 
 interface AssetDataTableProps {
@@ -46,7 +46,10 @@ export function AssetDataTable({ assets, onSave, onDelete }: AssetDataTableProps
     <Card className="shadow-lg">
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Dados dos Ativos</CardTitle>
+            <CardTitle className="flex items-center gap-2 font-headline">
+              <Database className="text-primary" />
+              Dados dos Ativos
+            </CardTitle>
             <CardDescription>
             Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
             </CardDescription>

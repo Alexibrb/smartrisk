@@ -32,7 +32,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -149,7 +148,7 @@ export default function RiskCalculator() {
         setValue('lotPrecision', assetLotPrecision[selectedAsset]);
       }
     }
-  }, [selectedAsset, setValue, assets]);
+  }, [selectedAsset, setValue, assets, assetLotPrecision, assetPointValues]);
 
   useEffect(() => {
     if (riskType === 'percentage') {
@@ -440,7 +439,7 @@ export default function RiskCalculator() {
           <Card className="shadow-lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 font-headline">
-                <TrendingUp className="text-accent" />
+                <TrendingUp className="text-primary" />
                 Resultados do Cálculo
               </CardTitle>
               <CardDescription>
