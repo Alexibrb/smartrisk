@@ -44,9 +44,11 @@ import {
   TrendingUp,
   Wallet,
   Binary,
+  Database,
 } from 'lucide-react';
 import { AssetDataTable } from './asset-data-table';
 import { initialAssetLotPrecision, initialAssetPointValues } from '@/lib/asset-data';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 
 const formSchema = z.object({
   capital: z.coerce.number().positive({ message: 'O capital deve ser positivo.' }),
@@ -479,11 +481,32 @@ export default function RiskCalculator() {
           </Card>
         </div>
       </div>
-      <AssetDataTable 
-        assets={sortedAssets} 
-        onSave={handleSaveAsset} 
-        onDelete={handleDeleteAsset} 
-      />
+      <Accordion type="single" collapsible className="w-full">
+        <AccordionItem value="item-1">
+          <Card className="shadow-lg">
+            <AccordionTrigger className="w-full p-6">
+              <CardHeader className="flex flex-row items-center justify-between p-0">
+                  <div className="text-left">
+                    <CardTitle className="flex items-center gap-2 font-headline">
+                      <Database className="text-primary" />
+                      Dados dos Ativos
+                    </CardTitle>
+                    <CardDescription>
+                    Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
+                    </CardDescription>
+                  </div>
+                </CardHeader>
+            </AccordionTrigger>
+            <AccordionContent>
+              <AssetDataTable 
+                assets={sortedAssets} 
+                onSave={handleSaveAsset} 
+                onDelete={handleDeleteAsset} 
+              />
+            </AccordionContent>
+          </Card>
+        </AccordionItem>
+      </Accordion>
     </div>
   );
 }

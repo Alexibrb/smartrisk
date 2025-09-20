@@ -9,10 +9,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card"
+import { CardContent } from "./ui/card"
 import type { Asset } from "./risk-calculator"
 import { Button } from "./ui/button"
-import { Database, Pencil, PlusCircle, Trash2 } from "lucide-react"
+import { Pencil, PlusCircle, Trash2 } from "lucide-react"
 import { AssetFormDialog } from "./asset-form-dialog"
 
 interface AssetDataTableProps {
@@ -43,20 +43,10 @@ export function AssetDataTable({ assets, onSave, onDelete }: AssetDataTableProps
 
   return (
     <>
-    <Card className="shadow-lg">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2 font-headline">
-              <Database className="text-primary" />
-              Dados dos Ativos
-            </CardTitle>
-            <CardDescription>
-            Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
-            </CardDescription>
-          </div>
-          <Button onClick={handleAddNew}><PlusCircle className="mr-2 h-4 w-4" /> Adicionar Ativo</Button>
-        </CardHeader>
         <CardContent>
+            <div className="flex justify-end mb-4">
+              <Button onClick={handleAddNew}><PlusCircle className="mr-2 h-4 w-4" /> Adicionar Ativo</Button>
+            </div>
             <Table>
             <TableHeader>
                 <TableRow>
@@ -87,7 +77,6 @@ export function AssetDataTable({ assets, onSave, onDelete }: AssetDataTableProps
             </TableBody>
             </Table>
         </CardContent>
-    </Card>
     <AssetFormDialog
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
