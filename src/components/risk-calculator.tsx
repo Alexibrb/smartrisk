@@ -61,8 +61,11 @@ const formSchema = z.object({
     .max(10, { message: 'O risco não pode exceder 10%.' }),
   assetTicker: z.string().min(1, { message: 'O ticker do ativo é obrigatório.' }),
   stopLoss: z.coerce.number().positive({ message: 'O stop loss deve ser positivo.' }),
-  pointValue: z.coerce.number().positive({ message: 'O valor do ponto deve ser positivo.' }),
   rewardRatio: z.coerce.number().positive({ message: 'A relação de retorno deve ser positiva.' }),
+});
+
+const internalFormSchema = formSchema.extend({
+  pointValue: z.coerce.number().positive({ message: 'O valor do ponto deve ser positivo.' }),
   lotPrecision: z.coerce
     .number()
     .min(0, { message: 'A precisão não pode ser negativa.' })
@@ -112,8 +115,8 @@ export default function RiskCalculator() {
     }
   }, [assets]);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof internalFormSchema>>({
+    resolver: zodResolver(internalFormSchema),
     defaultValues: {
       capital: 1000,
       riskType: 'value',
@@ -121,8 +124,8 @@ export default function RiskCalculator() {
       riskValue: 10,
       assetTicker: 'XAU/USD',
       stopLoss: 100,
-      pointValue: 1,
       rewardRatio: 2,
+      pointValue: 1,
       lotPrecision: 2,
     },
   });
@@ -165,7 +168,7 @@ export default function RiskCalculator() {
   }, [riskType, capital, riskPercentage, setValue]);
 
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof internalFormSchema>) {
     setIsLoading(true);
     setResult(null);
   
@@ -182,6 +185,7 @@ export default function RiskCalculator() {
           duration: Infinity,
         });
         setIsLoading(false);
+        setResult(null);
         return;
       }
       
@@ -462,21 +466,21 @@ export default function RiskCalculator() {
       <Accordion type="single" collapsible className="w-full">
         <AccordionItem value="item-1">
           <Card className="shadow-lg">
-             <div className="flex items-center justify-between w-full p-6">
-                <AccordionTrigger className="flex-grow p-0">
-                    <CardHeader className="flex flex-row items-center p-0 text-left">
+             <div className="flex items-center justify-between w-full">
+                <AccordionTrigger className="flex-grow p-6 text-left hover:bg-muted/50 rounded-t-lg transition-colors">
+                    <div className="flex items-center">
                         <div>
-                        <CardTitle className="flex items-center gap-2 font-headline">
-                            <Database className="text-primary" />
-                            Dados dos Ativos
-                        </CardTitle>
-                        <CardDescription>
-                            Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
-                        </CardDescription>
+                            <CardTitle className="flex items-center gap-2 font-headline">
+                                <Database className="text-primary" />
+                                Dados dos Ativos
+                            </CardTitle>
+                            <CardDescription className="mt-1.5">
+                                Consulte, adicione, edite ou exclua a precisão do lote e o valor do ponto para cada ativo.
+                            </CardDescription>
                         </div>
-                    </CardHeader>
+                    </div>
                 </AccordionTrigger>
-                <div className="pl-4">
+                <div className="pr-6">
                   <Button onClick={handleAddNewAsset}>
                     <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Ativo
                   </Button>
